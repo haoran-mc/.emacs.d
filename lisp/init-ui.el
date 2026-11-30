@@ -22,7 +22,6 @@
 ;;
 
 ;;; Code:
-
 (defun random-choice (items)
   "Random choice in ITEMS."
   (let* ((size (length items))
@@ -84,7 +83,7 @@
         ("TODO"   . "#FF0000") ;; #CC9393
         ("HOLD"   . "#D0BF8F")
         ("DONE"   . "#5B6268")
-        ("CANCEL" . "#5B6268"))) ;; #50a14f
+        ("CANCEL" . "#5B6268"))) ;; #50A14F
 
 (add-hook 'prog-mode-hook #'hl-todo-mode)
 (add-hook 'conf-mode-hook #'hl-todo-mode)
@@ -107,7 +106,7 @@
     (setq my/rainbow-restore-hl-line nil)
     (hl-line-mode 1))))
 (add-hook 'rainbow-mode-hook #'my/rainbow-sync-hl-line)
-;; 打开 CSS 文件时，Rainbow Mode 先启用，等默认文件钩子开启行高亮后再同步。
+;; 打开 css 文件时，rainbow-mode 先启用，等默认文件 hook 开启行高亮后再同步
 (add-hook 'find-file-hook #'my/rainbow-sync-hl-line 10)
 
 (provide 'init-ui)

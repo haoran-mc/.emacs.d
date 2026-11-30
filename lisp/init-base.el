@@ -23,12 +23,6 @@
 
 ;;; Code:
 
-;; absolute path of the current file
-(setq frame-title-format
-      '(:eval (if (buffer-file-name)
-                  (abbreviate-file-name (buffer-file-name))
-                "%b")))
-
 (setq user-full-name "Haoran Liu")
 (setq user-mail-address "haoran.mc@qq.com")
 
@@ -51,11 +45,28 @@
       inhibit-startup-message t   ;; 不显示启动消息
       inhibit-startup-buffer-menu t) ;; 启动时不显示缓冲区消息
 
+;; Windows and scrolling ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; absolute path of the current file
+(setq frame-title-format
+      '(:eval (if (buffer-file-name)
+                  (abbreviate-file-name (buffer-file-name))
+                "%b")))
+
 ;; Pixelwise resize 像素级缩放
 ;; 保证 mac 平台最大化窗口时无空隙
 (setq frame-resize-pixelwise t
       window-resize-pixelwise t)
 
+;; Smooth scroll & friends
+(setq scroll-conservatively 101   ;; 控制滚动时的行为，如果设置为一个较大的值（例如 101），则 Emacs 会尽量保持在窗口中显示的内容不变，而不是让光标移动到窗口中央。这有助于使滚动更加平滑。
+      ;; scroll-step 2
+      ;; hscroll-step 2
+      scroll-margin 2             ;; 滚动边缘的行数
+      hscroll-margin 2            ;; 水平滚动边缘的列数
+      scroll-preserve-screen-position 'always ;; 尽量保持屏幕上的内容不变，即使光标在窗口的边缘
+      auto-window-vscroll nil)    ;; 禁用自动垂直滚动的功能
+
+;; Interface and display ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; 设置Fringe的宽度
 (fringe-mode '(6 . 6))  ; 左右各设置为6个像素的宽度
 
@@ -63,9 +74,26 @@
 (setq-default left-fringe-width 6)   ;; 设置左侧Fringe的宽度为6个像素
 (setq-default right-fringe-width 6)  ;; 设置右侧Fringe的宽度为6个像素
 
+;; Improve display
+(setq display-raw-bytes-as-hex t
+      redisplay-skip-fontification-on-input t)
+
+(blink-cursor-mode 0)                   ;; 指针闪动，帮助我快速定位光标位置
+(setq blink-cursor-blinks 100)          ;; 闪动 100 次
+(setq x-stretch-cursor t)               ;; 光标在 TAB 字符上会显示为一个大方块
+(setq-default cursor-in-non-selected-windows t) ;; 分屏时，未选中的窗格也显示光标
+
+(menu-bar-mode -1)
+(tool-bar-mode -1)
+(scroll-bar-mode -1)
+(tooltip-mode -1)                       ;; 不要显示任何 tooltips
+
+;; files ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (setq auto-save-default nil
       make-backup-files nil
       create-lockfiles nil)
+
+(setq require-final-newline nil)        ;; 不自动添加换行符到末尾, 有些情况会出现错误
 
 (global-so-long-mode 1)
 
@@ -78,28 +106,11 @@
 ;; Delete selected part when type
 (delete-selection-mode 1)
 
-;; Improve display
-(setq display-raw-bytes-as-hex t
-      redisplay-skip-fontification-on-input t)
-
 ;; 完全禁用响铃
 (setq ring-bell-function 'ignore)
 
-;; Smooth scroll & friends
-(setq scroll-conservatively 101   ;; 控制滚动时的行为，如果设置为一个较大的值（例如 101），则 Emacs 会尽量保持在窗口中显示的内容不变，而不是让光标移动到窗口中央。这有助于使滚动更加平滑。
-      ;; scroll-step 2
-      ;; hscroll-step 2
-      scroll-margin 2             ;; 滚动边缘的行数
-      hscroll-margin 2            ;; 水平滚动边缘的列数
-      scroll-preserve-screen-position 'always ;; 尽量保持屏幕上的内容不变，即使光标在窗口的边缘
-      auto-window-vscroll nil)    ;; 禁用自动垂直滚动的功能
-
 (setq-default fill-column 80)
 
-(blink-cursor-mode 0)                   ;; 指针闪动，帮助我快速定位光标位置
-(setq blink-cursor-blinks 100)          ;; 闪动 100 次
-(transient-mark-mode 1)                 ;; 标记高亮
-(setq-default comment-style 'indent)    ;; 设定自动缩进的注释风格
 (setq default-major-mode 'text-mode)    ;; 设置默认的主模式为 TEXT 模式
 
 ;; Treats the `_' as a word constituent
@@ -118,13 +129,17 @@
       (file-to-string
        (locate-user-emacs-file "resources/initial-scratch-message.txt")))
 
-;; Sane defaults
+;; Minibuffer and confirmation ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (setq use-short-answers t)
 (fset 'yes-or-no-p 'y-or-n-p)
 
 ;; Inhibit switching out from `y-or-n-p' and `read-char-choice'
 (setq y-or-n-p-use-read-key t
       read-char-choice-use-read-key t)
+
+(setq enable-recursive-minibuffers t)   ;; minibuffer 递归调用命令
+(setq history-delete-duplicates t)      ;; 删除 minibuffer 的重复历史
+(setq minibuffer-message-timeout 1)     ;; 显示消息超时的时间
 
 ;; Enable the disabled dired commands
 (put 'dired-find-alternate-file 'disabled nil)
@@ -136,30 +151,14 @@
 ;; Use TeX as default IM
 ;; (setq default-input-method "TeX")
 
-(menu-bar-mode -1)
-(tool-bar-mode -1)
-(scroll-bar-mode -1)
-
 (setq max-lisp-eval-depth 40000)        ;; lisp 最大执行深度
 (setq max-specpdl-size 10000)           ;; 最大容量
-(setq kill-ring-max 1024)               ;; 用一个很大的 kill ring. 防止不小心删掉重要的东西
-(setq mark-ring-max 1024)               ;; 设置的 mark ring 容量
-(setq eval-expression-print-length nil) ;; 设置执行表达式的长度没有限制
-(setq eval-expression-print-level nil)  ;; 设置执行表达式的深度没有限制
 (auto-compression-mode 1)               ;; 打开压缩文件时自动解压缩
-(setq read-quoted-char-radix 16)        ;; 设置 引用字符 的基数
-(setq global-mark-ring-max 1024)        ;; 设置最大的全局标记容量
 (setq isearch-allow-scroll t)           ;; isearch 搜索时可以滚动屏幕
-(setq enable-recursive-minibuffers t)   ;; minibuffer 递归调用命令
-(setq history-delete-duplicates t)      ;; 删除 minibuffer 的重复历史
-(setq minibuffer-message-timeout 1)     ;; 显示消息超时的时间
 
 (setq message-log-max t)                ;; 设置 message 记录全部消息, 而不用截去
-(setq require-final-newline nil)        ;; 不自动添加换行符到末尾, 有些情况会出现错误
-(setq x-stretch-cursor t)               ;; 光标在 TAB 字符上会显示为一个大方块
 (setq print-escape-newlines t)          ;; 显示字符窗中的换行符为 \n
 (setq tramp-default-method "ssh")       ;; 设置传送文件默认的方法
-(tooltip-mode -1)                       ;; 不要显示任何 tooltips
 (setq package-archives                  ;; 设置中国的镜像源
       '(("gnu"   . "http://elpa.emacs-china.org/gnu/")
         ("melpa" . "http://elpa.emacs-china.org/melpa/")))
@@ -211,6 +210,8 @@
 
 
 ;; newcomment ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+(setq-default comment-style 'indent)    ;; 设定自动缩进的注释风格
+
 (defun comment-or-uncomment ()
   "Comment or uncomment the current line or region.
 
@@ -241,14 +242,21 @@ Else, call `comment-or-uncomment-region' on the current line."
 
 
 ;; simple ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+(transient-mark-mode 1)                 ;; 标记高亮
+(setq kill-ring-max 1024)               ;; 用一个很大的 kill ring. 防止不小心删掉重要的东西
+(setq mark-ring-max 1024)               ;; 设置的 mark ring 容量
+(setq global-mark-ring-max 1024)        ;; 设置最大的全局标记容量
+(setq eval-expression-print-length nil) ;; 设置执行表达式的长度没有限制
+(setq eval-expression-print-level nil)  ;; 设置执行表达式的深度没有限制
+(setq read-quoted-char-radix 16)        ;; 设置 引用字符 的基数
+
 ;; Show line/column number and more
 ;; show line/column/filesize in modeline
 (setq line-number-mode t
       column-number-mode t
       size-indication-mode nil
-      ;; No visual feedback on copy/delete.
+      ;; No visual feedback on copy.
       copy-region-blink-delay 0
-      delete-pair-blink-delay 0
       ;; don't save current clipboard text before replacing it
       save-interprogram-paste-before-kill nil
       ;; eliminate duplicates
@@ -271,9 +279,12 @@ Else, call `comment-or-uncomment-region' on the current line."
       read-extended-command-predicate #'command-completion-default-include-p)
 
 
+;; lisp ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+(setq delete-pair-blink-delay 0)        ;; No visual feedback when deleting a pair.
+
+
 ;; hl-line ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (add-hook 'find-file-hook (lambda () (hl-line-mode 1))) ;; 高亮当前行
-(setq-default cursor-in-non-selected-windows t) ;; 分屏时，未选中的窗格也显示光标
 
 
 ;; autorevert ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
