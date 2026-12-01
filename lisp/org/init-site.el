@@ -27,6 +27,7 @@
 (require 'ox-publish)
 (require 'init-simple-httpd)
 (require 'init-variables)
+(require 'url-util)
 
 (setq org-publish-project-alist
       `(("wiki"
@@ -54,46 +55,53 @@
 (defun my/org-preview-in-browser ()
   "Open current buffer as html."
   (interactive)
-  (let ((file-path (buffer-file-name)))
+  (let ((file-path (or (buffer-file-name) (user-error "当前缓冲区没有文件"))))
+    (save-buffer)
     (cond
      ;; my site
-     ((string-prefix-p ran--site-org-dir file-path)
-      (my/org-export-and-preview 'site ran--site-html-dir))
+     ((file-in-directory-p file-path ran--site-org-dir)
+      (my/org-export-and-preview file-path ran--site-org-dir ran--site-html-dir))
 
      ;; wiki dir: too many images, no cp images
-     ((string-prefix-p ran--wiki-org-dir file-path)
-      (my/org-export-and-preview 'wiki ran--wiki-org-dir))
-
+     ((file-in-directory-p file-path ran--wiki-org-dir)
+      (my/org-export-and-preview file-path ran--wiki-org-dir ran--wiki-org-dir))
      (t
       (my/org-export-to-mydir-and-preview)))))
 
-(defun my/org-export-and-preview (project root-dir)
-  "Open current buffer as html in browser.
-PROJECT specifies whether it's for 'wiki' or 'site'.
-ROOT-DIR specifies the root directory for HTTPD server."
-  (interactive)
-  (save-buffer t)
-  (org-publish-current-file project)
-  ;; Start HTTPD server and open the buffer in browser
-  (let ((fileurl (concat "http://127.0.0.1:9517/" (file-name-base (buffer-name)) ".html")))
+(defun my/org-open-html-preview (html-file root-dir)
+  "Serve HTML-FILE relative to ROOT-DIR on the loopback interface."
+  (unless (file-exists-p html-file)
+    (user-error "找不到预览文件 %s" html-file))
+  (let ((httpd-host 'local)
+        (relative-path (file-relative-name html-file root-dir)))
     (my/httpd-start-server 9517 root-dir)
-    (browse-url fileurl)))
+    (browse-url
+     (concat "http://127.0.0.1:9517/"
+             (mapconcat #'url-hexify-string (split-string relative-path "/") "/")))))
 
-(defun my/org-export-to-mydir-and-preview()
-  "Export org to my dir and preview. NOTE that org files in
-other org folders should use absolute paths to define images. Those html files
-use export/org-preview/org.css render style."
-  (interactive)
-  (save-buffer)
-  (delete-directory (concat ran--my-export-dir "/images") t)
-  (shell-command (format "cp -r %s/images %s/images" default-directory ran--my-export-dir))
-  (shell-command
-   (format "mv -v %s %s"
-           (shell-quote-argument (org-html-export-to-html))
-           ran--my-export-dir))
-  (let ((fileurl (concat "http://127.0.0.1:9517/" (file-name-base (buffer-name)) ".html")))
-    (my/httpd-start-server 9517 ran--my-export-dir)
-    (browse-url fileurl)))
+(defun my/org-export-and-preview (file source-dir root-dir)
+  "Publish FILE in SOURCE-DIR and preview its HTML under ROOT-DIR."
+  (let* ((published-dir (file-name-directory
+                         (expand-file-name (file-relative-name file source-dir) root-dir)))
+         (html-file (org-export-output-file-name
+                     (concat "." org-html-extension) nil published-dir)))
+    (org-publish-current-file (not (file-exists-p html-file)))
+    (my/org-open-html-preview html-file root-dir)))
+
+(defun my/org-export-to-mydir-and-preview ()
+  "Export the current note to the shared preview directory."
+  (make-directory ran--my-export-dir t)
+  (let ((source-images (expand-file-name "images" default-directory))
+        (preview-images (expand-file-name "images" ran--my-export-dir))
+        (html-file (org-export-output-file-name
+                    (concat "." org-html-extension) nil ran--my-export-dir)))
+    (org-export-to-file 'html html-file)
+    (unless (file-equal-p source-images preview-images)
+      (when (file-directory-p preview-images)
+        (delete-directory preview-images t))
+      (when (file-directory-p source-images)
+        (copy-directory source-images preview-images)))
+    (my/org-open-html-preview html-file ran--my-export-dir)))
 
 
 (defun ran/site-delete-html ()
@@ -129,11 +137,10 @@ use export/org-preview/org.css render style."
     (org-publish-file sitemap-file)))
 
 (defun my/org-publish-site-file ()
-  "Save current buffer and publish if it's in the `ran--site-org-dir' directory."
-  (when (and (buffer-file-name) ;; 缓冲区有文件才继续
-             (string-prefix-p (expand-file-name ran--site-org-dir)
-                              (expand-file-name (buffer-file-name))))
-    (org-publish-current-file 'site)))
+  "Publish the saved buffer if its file is under `ran--site-org-dir'."
+  (when (and buffer-file-name
+             (file-in-directory-p buffer-file-name ran--site-org-dir))
+    (org-publish-current-file)))
 
 (define-minor-mode my/auto-save-and-publish-site-file-mode
   "Toggle auto save and publish current file."
@@ -143,8 +150,11 @@ use export/org-preview/org.css render style."
       (add-hook 'after-save-hook #'my/org-publish-site-file :append :local)
     (remove-hook 'after-save-hook #'my/org-publish-site-file :local)))
 
-;; (setq my/auto-save-and-publish-site-file-mode 1)
-(add-hook 'org-mode-hook 'my/auto-save-and-publish-site-file-mode)
+(add-hook 'org-mode-hook
+          (lambda ()
+            (when (and buffer-file-name
+                       (file-in-directory-p buffer-file-name ran--site-org-dir))
+              (my/auto-save-and-publish-site-file-mode 1))))
 
 (provide 'init-site)
 ;;; init-site.el ends here

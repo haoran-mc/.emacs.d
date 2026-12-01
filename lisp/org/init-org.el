@@ -68,14 +68,13 @@
       ;; beautify
       org-startup-indented t ;; 标题的子级会相对于父级标题进行缩进，层次结构的视觉效果
       org-ellipsis " ⤵ " ;; 设置在折叠文本或被截断的文本中显示省略号的样式 ▼
-      org-hide-emphasis-markers t ;; 隐藏强调标识符
       org-emphasis-alist `(("*" org-bold) ;; 在主题中声明、定义
                            ("=" org-verbatim)
                            ("~" org-code)
                            ("/" (:slant italic))
                            ("_" (:underline t))
                            ("+" (:strike-through t)))
-      org-goto-interface 'ortline-path-completion ;; org-goto 命令的界面样式
+      org-goto-interface 'outline-path-completion ;; org-goto 命令的界面样式
       org-fontify-todo-headline nil ;; TODO 标签美化
       org-fontify-done-headline nil ;; DONE 标签美化
       ;; priority
@@ -88,12 +87,11 @@
                            (?E . 'all-the-icons-blue))
       ;; image
       org-image-actual-width '(565) ;; 统一图片的宽度
-      org-startup-with-inline-images nil ;; 每次打开文件时主动加载内联图片
+      org-startup-with-inline-images nil ;; 打开文件时不展开内联图片，C-c C-x C-v
       ;; archive 因为 org-archive-location 会将子树的最高 level 设成 top level，所以尽量只 archive top level，保证 level 顺序
       org-archive-location "%s_archive::"
       ;; latex
       org-preview-latex-default-process 'imagemagick ;; C-c C-x C-l org-latex-preview 使用 imagemagick 作为预览公式图像的工具
-      org-latex-create-formula-image-program 'imagemagick ;; 使用 imagemagick 作为生成公式图像的工具
       ;; todo
       org-todo-keywords ;; not use for todo instead of agenda
       '((sequence "TODO(t)"   ;; 优先处理
