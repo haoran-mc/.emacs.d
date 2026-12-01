@@ -1,0 +1,482 @@
+#+TITLE: Emacs 29.4 内置功能分类
+#+AUTHOR: Haoran Liu
+#+DATE: 2026-11-30
+#+STARTUP: showeverything
+#+OPTIONS: toc:3
+
+* 一、编辑器本身
+** ㈠ 文本移动和编辑
+- simple：光标移动、选区、剪切环、撤销和基本文本编辑。
+- page：按分页符移动、标记或缩小编辑范围。
+- mouse：鼠标选区、粘贴和剪贴板操作。
+
+** ㈡ 搜索和替换
+- isearch：增量搜索，支持字面文本、正则和按词搜索。
+- replace：交互替换、正则替换、Occur 和 Multi-Occur。
+- re-builder：边编写正则边观察匹配结果。
+- thingatpt：识别光标处的词、符号、句子或其他文本对象。
+
+** ㈢ 批量和重复编辑
+- kmacro：录制、重放和管理键盘宏。
+- edmacro：用可读的按键序列查看和编辑键盘宏。
+- rect：选取、复制、删除或填充矩形文本区域。
+- register：保存文本、位置、键盘宏或窗口布局。
+- sort：按行、字段、列或段落排序。
+- repeat：重复上一命令，或通过 repeat-mode 连续执行一组命令。
+
+** ㈣ 补全和输入历史
+- minibuffer：候选匹配、补全样式和 Completion at Point 接口。
+- icomplete：在 minibuffer 显示补全候选，包含 Fido 和竖排模式。
+- ido：交互选择文件和 Buffer。
+- dabbrev：从当前或其他 Buffer 搜索并补全已有文本。
+- hippie-exp：从多个来源扩展单词、行和文件名。
+- savehist：跨会话保存 minibuffer 输入历史。
+
+** ㈤ Buffer 和窗口布局
+- ibuffer：筛选、分组并批量操作 Buffer。
+- window：拆分、调整和选择窗口，提供 display-buffer 显示规则。
+- windmove：按方向切换相邻窗口。
+- winner：撤销或重做窗口布局变化。
+- tab-bar：以标签保存和切换窗口布局。
+- tab-line：在窗口顶部显示 Buffer 标签。
+- frame：创建和管理图形窗口或终端 Frame。
+
+** ㈥ 模板和缩写
+- autoinsert：按文件名或主模式在新文件中插入模板。
+- abbrev：保存并展开自定义缩写。
+- skeleton：定义可交互填写的文本模板。
+- tempo：插入带提示和可跳转位置的模板。
+- copyright：更新文件中的版权年份和声明。
+
+** ㈦ 结构编辑和局部查看
+- outline：按标题查看、折叠和移动文本结构。
+- simple：缩小编辑范围到选区后再恢复全文。
+- align：按空白或正则规则对齐多行文本。
+- view：以只读浏览模式查看 Buffer。
+
+** ㈧ 长文写作和拼写检查
+- text-mode：提供普通文本编辑及其派生模式。
+- flyspell：编辑时标记拼写问题。
+- ispell：交互检查拼写，使用 Aspell、Hunspell 等外部程序。
+- table：创建和编辑纯文本表格。
+
+** ㈨ 编辑辅助显示
+- electric：随输入触发自动缩进。
+- elec-pair：自动插入配对括号和引号。
+- paren：高亮匹配或不匹配的括号。
+- hl-line：高亮光标所在行。
+- display-line-numbers：显示绝对或相对行号。
+- whitespace：显示空格、Tab、尾随空白或过长行。
+- so-long：为包含超长行的 Buffer 调整编辑设置。
+- hi-lock：交互高亮匹配词语或正则的文本。
+- display-fill-column-indicator：显示填充列参考线。
+
+** ㈩ 编辑方式和兼容键位
+- viper：提供 Vi 风格的编辑状态和键位。
+- cua-base：提供常见的剪切、复制和粘贴键位。
+- cua-rect：提供 CUA 的交互式矩形编辑。
+- edt：提供 DEC EDT 编辑器的键位模拟。
+- vip：提供旧式 Vi 键位模拟。
+
+* 二、编程和代码审查
+** ㈠ 语言模式和语法
+- prog-mode：提供编程主模式的公共基础。
+- lisp-mode：编辑 Emacs Lisp、Common Lisp 等 Lisp 方言。
+- python：提供 Python 编辑模式和解释器交互。
+- cc-mode：提供 C、C++、Java 等语言的传统编辑模式。
+- js：提供 JavaScript 编辑模式。
+- sh-script：提供 Shell 脚本编辑模式。
+- nxml-mode：编辑和校验 XML。
+- conf-mode：编辑常见配置文件。
+- make-mode：编辑 Makefile。
+- mhtml-mode：编辑混合 HTML、CSS 和 JavaScript 的文件。
+- yaml-ts-mode：提供基于 Tree-sitter 的 YAML 编辑模式。
+- json-ts-mode：提供基于 Tree-sitter 的 JSON 编辑模式。
+- toml-ts-mode：提供基于 Tree-sitter 的 TOML 编辑模式。
+- dockerfile-ts-mode：提供基于 Tree-sitter 的 Dockerfile 编辑模式。
+- go-ts-mode：提供 Go 的 Tree-sitter 主模式，并提供 go-mod-ts-mode 编辑 go.mod。
+- rust-ts-mode：提供基于 Tree-sitter 的 Rust 编辑模式。
+- typescript-ts-mode：提供 TypeScript 和 TSX 的 Tree-sitter 模式。
+- c-ts-mode：提供 C 和 C++ 的 Tree-sitter 模式。
+- java-ts-mode：提供 Java 的 Tree-sitter 模式。
+- ruby-ts-mode：提供 Ruby 的 Tree-sitter 模式。
+- cmake-ts-mode：提供 CMake 的 Tree-sitter 模式。
+- hideshow：折叠或展开函数体等代码块。
+- font-lock：为主模式提供语法高亮。
+- newcomment：提供注释和取消注释命令。
+- treesit：提供 Tree-sitter Lisp 接口，需构建支持和对应语言 grammar。
+
+** ㈡ 项目和代码导航
+- project：识别项目，查找文件并运行项目级命令。
+- xref：查看符号定义、引用和跳转历史。
+- imenu：为当前文件的函数、变量或标题生成索引。
+- which-func：在 Mode Line 显示光标所在函数。
+- speedbar：以树状视图浏览文件和符号。
+- ede：管理一部分语言和构建系统的项目。
+
+** ㈢ 代码搜索和符号索引
+- grep：提供 grep、lgrep、rgrep 和可跳转的搜索结果，使用外部命令。
+- etags：读取和查询 TAGS 索引，索引通常由 etags 命令生成。
+- semantic：解析受支持语言的源码并生成符号信息。
+- xref：在符号搜索结果中跳转或交互替换。
+- bug-reference：把源码或提交中的问题编号变成链接。
+
+** ㈣ LSP 和诊断
+- eglot：连接外部语言服务器，支持重命名、格式化和代码操作。
+- flymake：收集并展示语法或静态检查诊断。
+- eldoc：显示函数签名、符号说明和其他当前位置文档。
+- jsonrpc：提供 Eglot 等客户端使用的 JSON-RPC 通信。
+
+** ㈤ 构建和测试
+- compile：运行构建或测试命令，解析并定位错误。
+- ansi-color：把外部进程输出中的 ANSI 颜色序列转换为显示属性。
+- make-mode：提供 Makefile 主模式及相关编辑命令。
+- ert：编写和运行 Emacs Lisp 测试。
+- checkdoc：检查 Emacs Lisp 文档字符串和注释约定。
+
+** ㈥ 调试
+- gud：集成 GDB 等外部调试器，提供调试命令和源码定位。
+- gdb-mi：通过 GDB/MI 提供断点、调用栈和变量等专用 Buffer。
+- debug：查看 Emacs Lisp 错误回溯和调试上下文。
+- edebug：对 Emacs Lisp 表达式逐步求值。
+
+** ㈦ Git 和版本控制
+- vc：提供版本控制操作的统一入口。
+- vc-dir：在一个 Buffer 查看目录和文件的版本控制状态。
+- vc-git：以外部 Git 命令为后端执行版本控制操作。
+- log-view：浏览版本控制历史。
+- log-edit：编辑提交说明。
+- add-log：维护 ChangeLog 条目。
+
+** ㈧ Diff 审查和冲突处理
+- diff：运行 diff 并展示文件差异。
+- diff-mode：浏览和编辑补丁，按改动块定位。
+- ediff：交互对比文件、Buffer 或目录，也可合并差异。
+- smerge-mode：在源文件中选择和清理冲突内容。
+- emerge：在 Emacs 中交互合并文件版本。
+
+** ㈨ SQL 编辑和数据库交互
+- sql：编辑 SQL 或启动 SQLi 会话，连接数据库需对应外部客户端。
+- sqlite：提供 Lisp 的 SQLite 接口，需 Emacs 构建支持。
+
+* 三、文件管理和远程访问
+** ㈠ 目录浏览和文件操作
+- dired：浏览、标记和操作目录中的文件。
+- dired-aux：提供复制、移动、压缩和跨文件替换等操作。
+- dired-x：提供 Dired 附加命令和目录访问便利功能。
+- find-dired：把外部 find 命令的结果放进 Dired Buffer。
+- files：提供打开、写入、复制和重命名文件等基础功能。
+- ffap：按光标附近的路径或文件名查找文件。
+
+** ㈡ 批量改名
+- wdired：编辑 Dired 列表中的文件名并提交批量改名。
+- dired-aux：按正则规则对标记文件执行改名等操作。
+
+** ㈢ 最近文件和书签
+- recentf：保存最近访问的文件并提供重新打开入口。
+- bookmark：保存文件、目录、Info 节点和其他可记住的位置。
+- saveplace：恢复再次访问文件时的光标位置。
+
+** ㈣ 远程文件访问
+- tramp：用文件路径语法打开和编辑远程文件。
+- tramp-sh：通过 SSH 等外部程序访问远程主机。
+- tramp-sudoedit：使用 sudoedit 方法访问需要权限的本地文件。
+
+** ㈤ 保存、备份和恢复
+- files：提供基本保存、自动保存、备份和恢复命令。
+- autorevert：在磁盘文件变化后自动刷新 Buffer。
+- desktop：保存并恢复会话和 Buffer。
+- saveplace：保存文件中的阅读或编辑位置。
+
+** ㈥ 压缩包和归档文件
+- arc-mode：浏览和操作 ZIP 等归档，具体格式可依赖外部工具。
+- tar-mode：浏览和操作 TAR 文件。
+- jka-compr：在打开或保存压缩文件时透明解压或压缩。
+- dired-aux：从 Dired 压缩或解压标记的文件。
+
+** ㈦ 二进制文件查看
+- hexl：以十六进制和字符栏查看或编辑二进制内容。
+
+** ㈧ 文件加密
+- epa：提供 OpenPGP 加密、解密、签名和密钥操作命令。
+- epa-file：打开或保存加密文件时自动调用 EasyPG。
+- epg：调用外部 GnuPG 的 Emacs Lisp 接口。
+- auth-source：为支持它的功能保存和查找认证信息。
+
+* 四、Org 相关
+** ㈠ 文档结构和正文编辑
+- org：Org 主库，定义 org-mode，支持编辑标题、列表、段落和块。
+- org-element：解析 Org 文档结构，供查询和扩展使用。
+- org-indent：按标题层级缩进文本显示。
+- org-tempo：用缩写快速插入源码块等结构模板。
+- org-keys：提供 Org 主模式的内置按键定义。
+
+** ㈡ 链接、图片和附件
+- ol：创建、存储和打开 Org 链接。
+- org-id：给条目生成 ID 并按 ID 跨文件跳转。
+- org-attach：给 Org 条目关联和管理附件。
+- org-protocol：接收外部程序发来的 Org 链接或捕获请求。
+
+** ㈢ 表格和公式
+- org-table：编辑 Org 表格和公式，也提供在其他 Buffer 使用的 Orgtbl 模式。
+- calc：作为 Org 表格公式的计算后端之一。
+- ob-table：通过 Babel 把表格作为数据使用。
+
+** ㈣ 源码块和 Babel
+- org-src：在对应语言的主模式中编辑 Org 源码块。
+- ob-core：提供 Babel 源码块参数、求值和结果处理。
+- ob-tangle：将 Org 源码块提取到外部文件。
+- ob-python：执行 Python 源码块，需对应 Python 解释器。
+- ob-shell：执行 Shell 源码块，需对应 Shell 程序。
+- ob-emacs-lisp：执行 Emacs Lisp 源码块。
+
+** ㈤ 导出、发布和引文
+- ox：提供 Org 导出框架和导出菜单。
+- ox-html：导出 HTML 文档。
+- ox-md：导出 Markdown 文档。
+- ox-latex：导出 LaTeX，生成 PDF 需配置外部工具链。
+- ox-odt：导出 ODT。
+- ox-ascii：导出纯文本。
+- ox-icalendar：导出 iCalendar 数据。
+- ox-publish：批量发布 Org 文档和相关文件。
+- oc：提供 Org 引文和参考文献处理。
+- org-footnote：插入、整理和跳转脚注。
+
+** ㈥ 快速记录、归档和条目转存
+- org-capture：从模板快速记录到指定文件或标题。
+- org-refile：把条目转存到其他标题或文件。
+- org-archive：把条目归档到文件或当前文档中的归档位置。
+
+** ㈦ 标签、属性和筛选
+- org-colview：用列视图查看和编辑条目属性。
+
+** ㈧ 任务、时间和工时
+- org-clock：记录条目工时并生成工时表。
+- org-timer：插入计时记录或设置倒计时。
+- org-habit：跟踪重复任务的完成情况。
+
+** ㈨ 议程
+- org-agenda：汇总多个文件中的待办、日期和标签视图，支持自定义视图、筛选和排序。
+
+* 五、通信和阅读
+** ㈠ 邮件和新闻组
+- gnus：阅读邮件和 Usenet 新闻组。
+- rmail：接收和管理邮件。
+- message：编写邮件或新闻组消息。
+- smtpmail：通过 SMTP 发送邮件，需邮件服务器。
+- mml：在消息中插入 MIME 附件和正文结构。
+- mh-e：使用外部 MH 工具管理邮件。
+
+** ㈡ IRC 聊天
+- erc：连接 IRC 服务器并阅读、搜索和发送频道消息。
+- rcirc：提供另一套 IRC 客户端。
+- auth-source：为支持它的客户端读取登录凭据。
+
+** ㈢ RSS 和 Atom 订阅
+- newsticker：订阅并阅读 RSS 和 Atom，可使用树状界面。
+- newst-backend：提供订阅源获取和解析后端。
+- newst-treeview：在树状视图中阅读订阅和条目。
+
+** ㈣ 网页浏览
+- eww：在 Emacs 中阅读以文本为主的网页。
+- shr：将 HTML 转换为适合在 Buffer 中显示的内容。
+- browse-url：按配置用 EWW 或系统浏览器打开链接。
+- goto-addr：识别 Buffer 中的 URL 和电子邮件地址并提供打开入口。
+- xwidget：在支持相应构建选项的 Emacs 中提供嵌入式 WebKit 浏览。
+
+** ㈤ 文档和系统手册阅读
+- doc-view：查看 PDF、PostScript 等文档，渲染通常需外部程序。
+- man：调用系统 man 命令查阅手册。
+- woman：用 Emacs Lisp 读取并显示一部分 man 手册。
+- info：浏览 GNU Info 手册。
+- view：用便于逐页阅读的只读模式查看文本。
+
+* 六、终端和系统交互
+** ㈠ Shell 和终端
+- eshell：以 Emacs Lisp 实现的交互式 Shell。
+- shell：在 Buffer 里运行外部 Shell。
+- term：模拟终端并在行模式与字符模式间切换。
+- comint：为 Shell 等交互式子进程提供输入和历史管理。
+- ansi-color：为进程输出添加 ANSI 颜色显示。
+
+** ㈡ 运行外部命令
+- simple：运行同步或异步 Shell 命令，并可把选区传给命令。
+- compile：运行外部构建命令并解析编译结果。
+- executable：为脚本添加解释器声明等可执行文件辅助操作。
+
+** ㈢ 查看系统进程
+- proced：查看、排序和筛选系统进程，在权限允许时发送信号。
+
+** ㈣ 服务端和外部编辑器入口
+- server：启动 Emacs Server 并接收编辑请求。
+
+* 七、独立工具
+** ㈠ 计算
+- calculator：在 minibuffer 做快速基础运算。
+- calc：进行数值、符号、矩阵、单位和代数运算。
+- calc-ext：提供 Calc 的扩展运算和函数。
+
+** ㈡ 日历和日记
+- calendar：查看日期、星期和多种历法。
+- diary-lib：读取、编辑和列出日记条目。
+- holidays：计算并在日历里显示节日。
+- solar：计算日出日落及相关时间。
+
+** ㈢ 预约提醒和计时
+- appt：根据日记条目发出预约提醒。
+- timer：提供按时间、间隔或空闲状态运行任务的计时器。
+- timeclock：打卡记录工作时间。
+
+** ㈣ 图片浏览
+- image-mode：查看单张图片并做缩放等操作。
+- image-dired：浏览目录中的缩略图和原图。
+- image：提供图像创建、类型识别和显示的 Lisp 接口。
+
+** ㈤ 小游戏
+- tetris：在 Emacs Buffer 中玩俄罗斯方块。
+- snake：在 Emacs Buffer 中玩贪吃蛇。
+- solitaire：在 Emacs Buffer 中玩单人棋。
+- gomoku：与 Emacs 对弈五子棋。
+- dunnet：运行文字冒险游戏。
+
+** ㈥ 电子表格和字符画
+- ses：使用文本 Buffer 编辑电子表格和单元格公式。
+- picture：用固定行列位置编辑字符画。
+- artist：在文本中绘制线条、矩形和其他图形。
+
+** ㈦ 打印
+- lpr：把 Buffer 或选区交给系统打印命令。
+- ps-print：生成或打印 Buffer 和选区的 PostScript 输出。
+- printing：提供可配置的打印操作界面。
+
+** ㈧ 性能分析和基准测试
+- profiler：对 Emacs Lisp 执行做 CPU 或内存采样。
+- benchmark：测量 Emacs Lisp 表达式或代码块的运行时间。
+- elp：对选定的 Lisp 函数统计调用次数和耗时。
+
+* 八、语言输入和显示
+** ㈠ 输入法
+- quail：提供许多内置文本输入法使用的框架。
+- mule：管理语言环境、输入法和多语言编辑能力。
+
+** ㈡ 字符编码
+- mule：提供字符集、编码系统和转码基础。
+
+** ㈢ 字体和多语言排版
+- fontset：为不同字符集配置字体集和回退字体。
+- faces：定义和调整字体、颜色等显示属性。
+- composite：提供字符组合和显示组合的 Lisp 支持。
+
+** ㈣ 显示与阅读辅助
+- face-remap：提供按 Buffer 调整字号和显示属性的能力。
+- pixel-scroll：提供像素滚动，实际体验取决于图形后端和输入设备。
+- linum：以旧式实现显示行号。
+- display-line-numbers：显示当前 Buffer 的行号。
+- so-long：处理超长行造成的显示或编辑卡顿。
+
+* 九、Emacs 配置和维护
+** ㈠ 启动和模块加载
+- autoload：声明首次调用时再加载的命令或函数。
+- loaddefs：记录随 Emacs 生成的 autoload 定义。
+
+** ㈡ 按键和自定义选项
+- keymap：提供定义、查找和修改按键绑定的接口。
+- custom：定义自定义变量、分组和主题。
+- cus-edit：提供 Customize 交互编辑界面。
+- files：提供文件局部变量和目录局部变量。
+
+** ㈢ 主题和外观
+- faces：管理 Face、颜色和字体属性。
+- custom：定义和注册主题。
+- cus-theme：浏览、启用和自定义主题。
+- frame：设置 Frame 的大小、位置和其他外观属性。
+- menu-bar：管理菜单栏及内置菜单。
+- tool-bar：启用并配置图形工具栏。
+
+** ㈣ 包管理和包配置
+- package：管理包仓库、安装、更新及内置包信息。
+- package-x：为包仓库维护者提供发布软件包的工具。
+- use-package：声明软件包的加载条件、绑定和配置。
+- finder：按关键词浏览软件包。
+- package-vc：通过版本控制仓库检出和安装软件包。
+
+** ㈤ 帮助和文档
+- help：提供 Emacs 的帮助命令入口。
+- help-fns：查看函数、变量和其他 Lisp 定义的说明。
+- help-mode：管理帮助 Buffer 的链接和导航。
+- apropos：按名称或文档内容搜索符号。
+- info：打开并浏览 Emacs 及其他软件的 Info 手册。
+- finder：按主题查找软件包。
+
+** ㈥ 启动和运行排查
+- debug：显示 Lisp 错误回溯并进入调试器。
+- backtrace：查看和检查 Lisp 调用栈。
+- profiler：定位配置或包运行时的性能热点。
+
+** ㈦ 会话和阅读位置恢复
+- desktop：保存并恢复 Emacs 会话和 Buffer。
+- saveplace：保存文件中的光标位置。
+- savehist：保存 minibuffer 输入历史。
+- winner：在当前会话中恢复之前的窗口布局。
+
+* 十、Emacs Lisp 和扩展开发
+** ㈠ 语言和常用库
+- cl-lib：提供 Common Lisp 风格的集合、循环和辅助函数。
+- seq：统一处理列表、向量和字符串等序列。
+- map：统一处理关联列表、哈希表等映射。
+- subr-x：提供字符串、条件绑定和其他常用辅助函数。
+- rx：用 Lisp 形式构造正则表达式。
+- pcase：使用模式匹配分支和解构数据。
+- eieio：提供类、对象和方法的 Lisp 实现。
+
+** ㈡ 编辑器对象和文本操作
+- window：查询、选择和调整显示 Buffer 的窗口。
+- frame：创建、选择和操作 Frame。
+- replace：查找、替换和收集文本匹配。
+- text-property-search：在文本中查找属性变化与匹配范围。
+- button：创建可点击的文本按钮。
+
+** ㈢ 命令、模式和扩展入口
+- easy-mmode：定义 Minor Mode 和全局 Minor Mode。
+- derived：基于已有 Major Mode 派生新模式。
+- keymap：定义和查询键位映射。
+- nadvice：为现有函数注册或移除 Advice。
+- transient：构建带选项和后续命令的交互菜单。
+- wid-edit：构建可编辑的交互式 Widget。
+- tabulated-list：构建可排序、可刷新的表格 Buffer。
+
+** ㈣ 文件、进程和外部 API
+- files：提供文件读写相关命令和文件名处理。
+- comint：构建交互式子进程 Buffer。
+- url：访问 URL、发送 HTTP 请求并获取响应。
+- json：在 Lisp 数据与 JSON 表示之间转换。
+- jsonrpc：实现 JSON-RPC 请求与响应。
+- sqlite：访问 SQLite 数据库，需 Emacs 构建支持。
+- auth-source：读写供应用使用的认证信息。
+- network-stream：建立普通或加密网络连接。
+- nsm：检查 TLS 等网络连接的安全属性。
+- gnutls：提供 GnuTLS 接口，需 Emacs 构建支持。
+
+** ㈤ 调试和测试
+- ielm：提供交互式 Emacs Lisp REPL。
+- edebug：逐步运行 Lisp 并查看变量。
+- debug：在错误或显式断点处检查 Lisp 调用栈。
+- ert：定义和运行 Emacs Lisp 测试。
+- bytecomp：字节编译 Lisp 并报告警告。
+- comp：在构建支持时对 Lisp 进行原生编译。
+- profiler：对 Lisp 执行做采样。
+- benchmark：测量 Lisp 表达式执行时间。
+
+* 附录：学习时如何判断某项功能是否原生
+** ㈠ 从 Emacs 内部确认
+- package：用 list-packages 浏览包，用 package-built-in-p 检查包是否随 Emacs 提供。
+
+** ㈡ 版本边界
+- info：通过 C-h r 阅读本机所附的 Emacs 手册。
+
+* 参考资料
+- GNU Emacs 官方项目与版本说明：https://www.gnu.org/software/emacs/
+- GNU Emacs 29.4 手册（在线版本）：https://www.gnu.org/software/emacs/manual/html_node/emacs/
+- Emacs 29.4 Dired 手册：https://emacsdocs.com/emacs/29.4/dired/
+- Emacs 29.4 Programming 手册：https://emacsdocs.com/emacs/29.4/programs/
+- Emacs 29.4 Rgrep 函数说明：https://doc.emacsen.de/29.4/fun/rgrep.html
