@@ -33,44 +33,37 @@
 
 ;;;###autoload
 (defun my/org-insert-image ()
-  "insert a image from clipboard"
+  "Save a PNG from the clipboard using a filename I enter."
   (interactive)
-  (let* ((path (concat default-directory "images/"))
-         (fname (read-string "Enter file name: "))
-         (image-file (concat path fname)))
-    (if (not (file-exists-p path))
-        (mkdir path))
-    (do-applescript (concat
-                     "set the_path to \"" image-file "\" \n"
-                     "set png_data to the clipboard as «class PNGf» \n"
-                     "set the_file to open for access (POSIX file the_path as string) with write permission \n"
-                     "write png_data to the_file \n"
-                     "close access the_file"))
-    ;; (shell-command (concat "pngpaste " image-file))
-    (org-insert-link nil
-                     (concat "file:" image-file)
-                     "")
-    (message image-file)))
+  (let ((name (string-trim (read-string "Enter file name: "))))
+    (when (or (member name '("" "." ".."))
+              (string-match-p "[/\n\r]" name))
+      (user-error "请输入不带路径的图片文件名"))
+    (unless (string-suffix-p ".png" name t)
+      (setq name (concat name ".png")))
+    (let ((image-file (expand-file-name (concat "images/" name))))
+      (when (or (file-exists-p image-file) (file-symlink-p image-file))
+        (user-error "图片已存在 %s" image-file))
+      (my/org-insert-clipboard-png image-file))))
 
 ;;;###autoload
 (defun my/org-insert-image-with-timestamp ()
-  "paste image from clipboard, image name is automatically
-assigned to current time timestamp, image only support png type"
+  "Save a PNG from the clipboard using a timestamp as its filename."
   (interactive)
-  (let* ((path (concat default-directory "images/"))
-         (timestamp-str (number-to-string
-                         (truncate (float-time (current-time))))) ;; timestamp
-         (image-file (concat path timestamp-str ".png")))
-    (if (not (file-exists-p path))
-        (mkdir path))
-    (do-applescript (concat
-                     "set the_path to \"" image-file "\" \n"
-                     "set png_data to the clipboard as «class PNGf» \n"
-                     "set the_file to open for access (POSIX file the_path as string) with write permission \n"
-                     "write png_data to the_file \n"
-                     "close access the_file"))
-    (org-insert-link nil (concat "file:" image-file) "")
-    (message image-file)))
+  ;; 用 Unix 时间戳（秒）作为图片文件名。
+  (my/org-insert-clipboard-png (expand-file-name (format-time-string "images/%s.png"))))
+
+(defun my/org-insert-clipboard-png (image-file)
+  "Save a clipboard PNG to IMAGE-FILE and insert its Org link."
+  (make-directory (file-name-directory image-file) t)
+  (do-applescript
+   (concat "set png_data to the clipboard as «class PNGf»\n"
+           "set f to open for access (POSIX file " (prin1-to-string image-file)
+           ") with write permission\n"
+           "write png_data to f\nclose access f"))
+  ;; 链接路径的格式交给 Org 决定。
+  (org-insert-link nil (concat "file:" image-file) "")
+  (message "%s" image-file))
 
 ;;;###autoload
 (defun my/dwim-create-link-with-datetime ()
