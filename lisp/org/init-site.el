@@ -109,12 +109,6 @@ use export/org-preview/org.css render style."
 
 
 
-;; htmlize ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; Convert buffer text and decorations to HTML.
-(require 'htmlize)
-(setq org-html-htmlize-output-type 'inline-css)
-
-
 ;; define-minor-mode ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (defun my/generate-sitemap (base-dir sitemap-file)
   "Generate a sitemap file for the Org files in BASE-DIR."

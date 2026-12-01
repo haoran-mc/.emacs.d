@@ -49,8 +49,9 @@
       org-html-head-include-default-style nil ;; 导出时不包含默认的 css 样式表，默认的样式表在 org 安装目录中
       org-html-head-include-scripts nil ;; 导出时不包含默认的 script 脚本文件
       org-html-validation-link nil
-      org-html-postamble nil ;; 省略 Org 自动生成的页脚
-      org-html-htmlize-output-type 'inline-css ;; 将源码高亮样式直接写进 HTML
+      org-html-postamble nil ;; 省略 org 自动生成的页脚
+      ;; 将源码高亮样式直接写进 HTML，导出时，作为 ox-html 的可选依赖 site-lisp/customize-libs/htmlize.el 会被使用
+      org-html-htmlize-output-type 'inline-css
       ;; site、wiki 和普通笔记预览共用这组样式和脚本。
       org-html-head "<link rel='shortcut icon' href='assets/favicon.ico' type='image/x-icon' />
                      <link rel='stylesheet' href='css/org.css' type='text/css' />
@@ -62,15 +63,15 @@
                                    (underline . "<span class=\"underline\">%s</span>")
                                    (verbatim . "<verbatim>%s</verbatim>"))
       org-html-mathjax-options '((path "MathJax/cdn.bootcdn.net/ajax/libs/mathjax/3.1.2/es5/tex-mml-chtml.min.js")
-	                             (scale 1.0) ;; TODO 未在 org-html-mathjax-template 中生效
-	                             (align "center")
+                                 (scale 1.0) ;; TODO 未在 org-html-mathjax-template 中生效
+                                 (align "center")
                                  (font "mathjax-modern")
                                  (overflow "overflow")
-	                             (indent "0em")
-	                             (multlinewidth "85%")
+                                 (indent "0em")
+                                 (multlinewidth "85%")
                                  (tags "ams")
-	                             (tagindent ".8em")
-	                             (tagside "right"))
+                                 (tagindent ".8em")
+                                 (tagside "right"))
       org-html-mathjax-template "<script type='text/x-mathjax-config'>
                                    MathJax.Hub.Config({
                                      displayAlign: '%ALIGN',
