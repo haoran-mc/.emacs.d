@@ -49,6 +49,12 @@
       org-html-head-include-default-style nil ;; 导出时不包含默认的 css 样式表，默认的样式表在 org 安装目录中
       org-html-head-include-scripts nil ;; 导出时不包含默认的 script 脚本文件
       org-html-validation-link nil
+      org-html-postamble nil ;; 省略 Org 自动生成的页脚
+      org-html-htmlize-output-type 'inline-css ;; 将源码高亮样式直接写进 HTML
+      ;; site、wiki 和普通笔记预览共用这组样式和脚本。
+      org-html-head "<link rel='shortcut icon' href='assets/favicon.ico' type='image/x-icon' />
+                     <link rel='stylesheet' href='css/org.css' type='text/css' />
+                     <script type='module' src='js/main.js' defer></script>"
       org-html-text-markup-alist '((bold . "<b>%s</b>")
                                    (code . "<code>%s</code>")
                                    (italic . "<i>%s</i>")

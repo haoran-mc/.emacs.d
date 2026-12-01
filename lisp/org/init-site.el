@@ -28,14 +28,7 @@
 (require 'init-simple-httpd)
 (require 'init-variables)
 
-
-;; see init-ox.el for more
-(setq org-html-postamble nil
-      ;; 默认的 html-head，也就是会在 mydir 中使用
-      org-html-head "<link rel='shortcut icon' href='assets/favicon.ico' type='image/x-icon' />
-                     <link rel='stylesheet' href='css/org.css' type='text/css' />
-                     <script type='module' src='js/main.js' defer></script>"
-      org-publish-project-alist
+(setq org-publish-project-alist
       `(("wiki"
          :base-directory ,ran--wiki-org-dir
          ;; :publishing-directory "/ssh:jack@192.168.0.112:~/site/public/"
@@ -45,14 +38,9 @@
          :exclude "^_[[:word:]-]*.org" ;; regexp exclude files like "_draft-demo-1.org"
          :recursive t
          :publishing-function org-html-publish-to-html ;; Publishing action
-	     :author "Haoran Liu"
-	     :email "haoran.mc@outlook.com"
          ;; :html-metadata-timestamp-format "%Y-%m-%d" ;; org-html-metadata-timestamp-format
-         :html-head
-         "<link rel='shortcut icon' href='assets/favicon.ico' type='image/x-icon' />
-          <link rel='stylesheet' href='css/org.css' type='text/css' />
-          <script type='module' src='js/main.js' defer></script>"
-         )
+         :author "Haoran Liu"
+         :email "haoran.mc@qq.com")
         ("site"
          :base-directory ,ran--site-org-dir
          :publishing-directory ,ran--site-html-dir
@@ -60,14 +48,8 @@
          :exclude "^_[[:word:]-]*.org"     ;; regexp exclude files like "_draft-demo-1.org"
          :recursive t
          :publishing-function org-html-publish-to-html ;; Publishing action
-	     :author "Haoran Liu"
-	     :email "haoran.mc@outlook.com"
-         :html-head
-         "<link rel='shortcut icon' href='assets/favicon.ico' type='image/x-icon' />
-          <link rel='stylesheet' href='css/org.css' type='text/css' />
-          <script type='module' src='js/main.js' defer></script>"
-         )
-        ))
+         :author "Haoran Liu"
+         :email "haoran.mc@qq.com")))
 
 (defun my/org-preview-in-browser ()
   "Open current buffer as html."
