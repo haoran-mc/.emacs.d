@@ -50,9 +50,12 @@ If NEWNAME is a directory, move file to it."
   (interactive
    (list (or buffer-file-name
              (user-error "No file is visiting"))))
-  (when (y-or-n-p (format "Really delete '%s'? " file))
-    (kill-this-buffer)
-    (delete-file file)))
+  (when (and (y-or-n-p (format (if (buffer-modified-p)
+                                  "Delete '%s' and discard unsaved changes? "
+                                "Really delete '%s'? ")
+                              file))
+             (kill-buffer (current-buffer)))
+    (delete-file file t)))
 
 ;;;###autoload
 (defun my/copy-current-file (new-path &optional overwrite-p)

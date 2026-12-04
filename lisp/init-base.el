@@ -112,11 +112,13 @@
 
 (setq default-major-mode 'text-mode)    ;; 设置默认的主模式为 TEXT 模式
 
-;; Treats the `_' as a word constituent
+;; 下划线全局按单词字符处理，连字符只在文本类模式中按单词字符处理。
 (add-hook 'after-change-major-mode-hook
           (lambda ()
             (modify-syntax-entry ?_ "w")
-            (modify-syntax-entry ?- "w")))
+            (when (derived-mode-p 'text-mode)
+              (set-syntax-table (copy-syntax-table (syntax-table)))
+              (modify-syntax-entry ?- "w"))))
 
 (defun file-to-string (file)
   "File to string function"
@@ -175,9 +177,9 @@
 (put 'narrow-to-region 'disabled nil)
 
 (defun my/suppress-package-cl-deprecated-warning (fn type message &rest args)
-      "Suppress the legacy `cl' package deprecation warning."
-      (unless (string-match-p "\\`Package cl is deprecated\\'" message)
-            (apply fn type message args)))
+  "Suppress the legacy `cl' package deprecation warning."
+  (unless (string-match-p "\\`Package cl is deprecated\\'" message)
+    (apply fn type message args)))
 
 ;; Keep Emacs' original load handling and suppress only this one noisy warning.
 (advice-add 'display-warning :around #'my/suppress-package-cl-deprecated-warning)
