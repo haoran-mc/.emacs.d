@@ -27,6 +27,7 @@
 (require 'dirvish-subtree)
 (require 'all-the-icons)
 (require 'func-cursor)
+(require 'hydra)
 
 ;;; Code:
 (dirvish-override-dired-mode)
@@ -66,6 +67,9 @@
 (define-key dirvish-mode-map (kbd "G") #'end-of-buffer)
 (define-key dirvish-mode-map (kbd "C-d") #'my/scroll-half-page-up)
 (define-key dirvish-mode-map (kbd "C-u") #'my/scroll-half-page-down)
+(define-key dirvish-mode-map (kbd "q") 'dirvish-quit)
+(define-key dirvish-mode-map (kbd "/") 'dired-goto-file)
+(define-key dirvish-mode-map (kbd "C-/") 'dired-undo)
 ;; file copy, move, create, delete
 (define-key dirvish-mode-map (kbd "+") 'dired-create-directory)
 (define-key dirvish-mode-map (kbd "R") 'dired-do-rename)
@@ -78,21 +82,7 @@
 (define-key dirvish-mode-map (kbd "U") 'dired-unmark-all-marks)
 ;; file access
 (define-key dirvish-mode-map (kbd "o") 'dired-find-file-other-window)
-;; (define-key dirvish-mode-map (kbd "C-v") 'dired-view-file)
 (define-key dirvish-mode-map (kbd "v") 'dired-display-file) ;; underused function
-;; refresh
-(define-key dirvish-mode-map (kbd "C-/") 'dired-undo)
-(define-key dirvish-mode-map (kbd "<f5>") 'revert-buffer)
-;; quit
-(define-key dirvish-mode-map (kbd "q") 'dirvish-quit)
-;; other
-(define-key dirvish-mode-map (kbd "/") 'dired-goto-file)
-(define-key dirvish-mode-map (kbd "I") 'dired-insert-subdir)
-(define-key dirvish-mode-map (kbd "w") 'dired-copy-filename-as-kill)
-(define-key dirvish-mode-map (kbd "Z") 'dired-do-compress)
-(define-key dirvish-mode-map (kbd "B") 'dired-do-byte-compile)
-(define-key dirvish-mode-map (kbd "L") 'dired-do-load)
-;; (define-key dirvish-mode-map (kbd "X") #'dired-do-shell-command)
 ;; windows
 (define-key dirvish-mode-map (kbd "C-w h") 'windmove-left)
 (define-key dirvish-mode-map (kbd "C-w j") 'windmove-down)
@@ -100,6 +90,17 @@
 (define-key dirvish-mode-map (kbd "C-w l") 'windmove-right)
 
 (define-key dirvish-mode-map (kbd "TAB") 'dirvish-subtree-toggle)
+
+
+(defhydra hydra-dirvish-files (:color blue :columns 1)
+  "低频文件操作"
+  ("r" revert-buffer "刷新")
+  ("w" dired-copy-filename-as-kill "复制文件名")
+  ("Z" dired-do-compress "压缩或解压")
+  ("B" dired-do-byte-compile "字节编译 Elisp")
+  ("L" dired-do-load "加载 Elisp")
+  ("q" nil "退出菜单"))
+(define-key dirvish-mode-map (kbd "M-h") #'hydra-dirvish-files/body)
 
 
 (provide 'init-dirvish)
