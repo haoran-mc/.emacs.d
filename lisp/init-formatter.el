@@ -51,53 +51,52 @@
   :program "taplo"
   :args (list "fmt" "-"))
 
-(defun ran/format-code-dwim()
-  "Format the current buffer based on the file type."
+(defun ran/format-code-dwim ()
+  "Format the current buffer based on its major mode."
   (interactive)
-  (let ((file-extension (file-name-extension (buffer-file-name))))
-    (cond
-     ;;================= frontend
-     ((eq major-mode 'web-mode)
-      (web-mode-buffer-indent))
+  (cond
+   ;;================= frontend
+   ((eq major-mode 'web-mode)
+    (web-mode-buffer-indent))
 
-     ((or (eq major-mode 'js-mode)
-          (eq major-mode 'typescript-mode)
-          (eq major-mode 'css-mode))
-      (require 'prettier-js) ;; npm install -g prettier
-      (prettier-js))
+   ((or (eq major-mode 'js-mode)
+        (eq major-mode 'typescript-mode)
+        (eq major-mode 'css-mode))
+    (require 'prettier-js) ;; npm install -g prettier
+    (prettier-js))
 
-     ;;=================
-     ((or (eq major-mode 'emacs-lisp-mode)
-          (eq major-mode 'org-mode)
-          (eq major-mode 'nxml-mode))
-      (my/indent-buffer))
+   ;;=================
+   ((or (eq major-mode 'emacs-lisp-mode)
+        (eq major-mode 'org-mode)
+        (eq major-mode 'nxml-mode))
+    (my/indent-buffer))
 
-     ;; c/c++
-     ((or (eq major-mode 'c++-mode)
-          (eq major-mode 'c-mode))
-      (require 'clang-format) ;; brew install clang-format
-      (clang-format-buffer))
+   ;; c/c++
+   ((or (eq major-mode 'c++-mode)
+        (eq major-mode 'c-mode))
+    (require 'clang-format) ;; brew install clang-format
+    (clang-format-buffer))
 
-     ((eq major-mode 'json-mode)
-      (json-mode-beautify (point-min) (point-max)))
+   ((eq major-mode 'json-mode)
+    (json-mode-beautify (point-min) (point-max)))
 
-     ((eq major-mode 'go-mode)
-      (reformatter-gofmt-buffer))
+   ((eq major-mode 'go-mode)
+    (reformatter-gofmt-buffer))
 
-     ((eq major-mode 'python-mode)
-      (reformatter-pyfmt-buffer))
+   ((eq major-mode 'python-mode)
+    (reformatter-pyfmt-buffer))
 
-     ((eq major-mode 'rust-mode)
-      (reformatter-rustfmt-buffer))
+   ((eq major-mode 'rust-mode)
+    (reformatter-rustfmt-buffer))
 
-     ((eq major-mode 'sh-mode)
-      (reformatter-shfmt-buffer))
+   ((eq major-mode 'sh-mode)
+    (reformatter-shfmt-buffer))
 
-     ((eq major-mode 'toml-mode)
-      (reformatter-tomlfmt-buffer))
+   ((eq major-mode 'toml-mode)
+    (reformatter-tomlfmt-buffer))
 
-     (t
-      (message "Unsupported file type or no file.")))))
+   (t
+    (message "Unsupported major mode: %s" major-mode))))
 
 
 (provide 'init-formatter)
