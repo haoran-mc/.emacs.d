@@ -26,7 +26,7 @@
 ;; 保留 sql 和 diff 的语法高亮，关闭 org 源码编辑缓冲区的自动缩进
 (defun my/org-src-disable-indentation ()
   "Disable automatic indentation when editing an Org SQL or diff block."
-  (when (and org-src-mode (derived-mode-p 'sql-mode 'diff-mode))
+  (when (and org-src-mode (derived-mode-p 'sql-mode 'diff-mode 'yaml-mode))
     (setq-local indent-line-function #'ignore)))
 
 (add-hook 'org-src-mode-hook #'my/org-src-disable-indentation)
