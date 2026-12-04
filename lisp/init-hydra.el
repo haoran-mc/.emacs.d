@@ -54,22 +54,23 @@
   (setq indent-tabs-mode (not indent-tabs-mode))
   (message "Indentation now uses %s." (if indent-tabs-mode "tabs" "spaces")))
 
-(with-no-warnings
-  (pretty-hydra-define hydra-main (:title (format "%s Emacs-Lisp Commands"
-                                                  (all-the-icons-fileicon "emacs"))
-                                          :color amaranth :quit-key ("q" "C-g"))
-    ("Basic"
-     (("f" toggle-frame-fullscreen "fullscreen" :exit t)
-      ("m" toggle-frame-maximized "maximized" :exit t)
-      ("k" kill-this-buffer "kill this buffer" :exit t)
-      ("r" my/reload-this-buffer "refresh file" :exit t)
-      ("+" ran/larger-font "zoom in") ;; text-scale-increase 只更改当前 buffer
-      ("-" ran/smaller-font "zoom out"))
-     "Toggle"
-     (("t i" my/toggle-indent-tabs-mode "tab indent" :exit t)
-      ("t r" rainbow-mode "rainbow" :exit t)))))
+(pretty-hydra-define hydra-main
+  (:title (format "%s Emacs-Lisp Commands" (all-the-icons-fileicon "emacs"))
+          :color amaranth :quit-key ("q" "C-g"))
+  ("Basic"
+   (("f" toggle-frame-fullscreen "fullscreen" :exit t)
+    ("m" toggle-frame-maximized "maximized" :exit t)
+    ("k" kill-this-buffer "kill this buffer" :exit t)
+    ("r" my/reload-this-buffer "refresh file" :exit t)
+    ("+" ran/larger-font "zoom in") ;; text-scale-increase 只更改当前 buffer
+    ("-" ran/smaller-font "zoom out"))
+   "Toggle"
+   (("t i" my/toggle-indent-tabs-mode "tab indent" :exit t)
+    ("t r" rainbow-mode "rainbow" :exit t))))
 
 (global-set-key (kbd "M-h") #'hydra-main/body)
+
+(defvar org-mode-map)
 (with-eval-after-load 'org (define-key org-mode-map (kbd "M-h") #'hydra-main/body))
 
 (provide 'init-hydra)
