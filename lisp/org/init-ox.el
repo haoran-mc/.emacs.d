@@ -127,6 +127,21 @@
                         (pop-to-buffer buffer)
                         (error "Convert failed with exit code %s" exit-code))))))))
 
+(defun ran/md-pandoc-convert-to-org ()
+  "Convert the current Markdown file to a sibling Org file with Pandoc."
+  (interactive)
+  (unless buffer-file-name
+    (user-error "Must be visiting a file"))
+  (let ((org-file (concat (file-name-sans-extension buffer-file-name) ".org"))
+        (converter (expand-file-name "resources/pandoc/md-to-org.lua" user-emacs-directory)))
+    (when (file-exists-p org-file)
+      (user-error "File already exists: %s" org-file))
+    (unless (eql 0 (call-process "pandoc" nil nil nil
+                                "-f" converter "-t" "org" "--wrap=none"
+                                buffer-file-name "-o" org-file))
+      (user-error "Pandoc conversion failed"))
+    (message "Convert finished: %s" org-file)))
+
 (defun ran/open-docx-with-default-app ()
   "Open DOCX file at point in Dired with the default application on macOS."
   (interactive)
