@@ -75,23 +75,21 @@
 
 
 ;; ediff ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; BUILT-IN: Visual diff interface
-(require 'ediff)
-(add-hook 'ediff-before-setup-hook 'ediff-save-window-conf)
-(add-hook 'ediff-quit 'ediff-restore-window-conf)
-(defvar local-ediff-saved-window-conf nil)
+(require 'ediff) ;; 内置的可视化 diff 工具
 
-(defun ediff-save-window-conf ()
-  (setq local-ediff-saved-window-conf (current-window-configuration)))
+;; (add-hook 'ediff-before-setup-hook 'ediff-save-window-conf)
+;; (add-hook 'ediff-quit 'ediff-restore-window-conf)
+;; (defvar local-ediff-saved-window-conf nil)
+;; (defun ediff-save-window-conf ()
+;;   (setq local-ediff-saved-window-conf (current-window-configuration)))
+;; (defun ediff-restore-window-conf ()
+;;   (when (window-configuration-p local-ediff-saved-window-conf)
+;;     (set-window-configuration local-ediff-saved-window-conf)))
 
-(defun ediff-restore-window-conf ()
-  (when (window-configuration-p local-ediff-saved-window-conf)
-    (set-window-configuration local-ediff-saved-window-conf)))
-
-(setq ediff-highlight-all-diffs t
-      ediff-window-setup-function 'ediff-setup-windows-plain
-      ediff-split-window-function 'split-window-horizontally
-      ediff-merge-split-window-function 'split-window-horizontally)
+(setq ediff-highlight-all-diffs t                                   ;; 高亮所有差异，当前选中的差异更醒目
+      ediff-window-setup-function 'ediff-setup-windows-plain        ;; 控制面板和内容显示在同一个 Emacs 框架中
+      ediff-split-window-function 'split-window-horizontally        ;; 比较时将两个版本左右并排显示
+      ediff-merge-split-window-function 'split-window-horizontally) ;; 合并时将两个待合并的版本左右并排显示
 
 
 ;; gitignore ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;

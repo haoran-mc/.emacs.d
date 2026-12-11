@@ -152,8 +152,14 @@
                                        :body-pre (require 'magit)
                                        :color blue :quit-key ("q" "C-g"))
   ("dispatch"
-   (("m" magit-dispatch "dispatch menu" :exit t)
-    ("f" magit-file-dispatch "dispatch file" :exit t))))
+   (("m" magit-dispatch "magit menu" :exit t)
+    ("f" magit-file-dispatch "file" :exit t))
+   "当前文件"
+   (("b" magit-blame-addition "blame" :exit t)
+    ("e" (magit-ediff-show-working-tree
+          (or (and buffer-file-name (magit-file-relative-name nil t))
+              (user-error "当前缓冲区没有 Git 跟踪的文件"))) "ediff" :exit t)
+    ("l" magit-log-buffer-file "log" :exit t))))
 (lazy-load-set-keys '(("C-c g" . hydra-git/body)))
 
 ;; h for highlight
