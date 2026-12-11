@@ -47,14 +47,18 @@
 ;; before ↑
 (require 'evil)
 
-(dolist (mode '(eshell-mode term-mode vterm-mode
-                            magit-mode magit-popup-mode vc-annotate-mode
-                            dired-mode dirvish-mode treemacs-mode
-                            org-agenda-mode xref--xref-buffer-mode
+(dolist (mode '(eshell-mode term-mode vterm-mode ;; term mode
+                            magit-mode magit-popup-mode vc-annotate-mode ;; git
+                            magit-blame-mode
+                            dired-mode dirvish-mode treemacs-mode ;; dired mode
+                            org-agenda-mode xref--xref-buffer-mode ;; org mode
                             Info-mode))
   (evil-set-initial-state mode 'emacs))
-(evil-mode 1)
 
+;; Magit blame 是在已经打开的文件里开启一个 minor mode。单独登记规则，Evil 当下仍会停在 normal，所以需要 minor-mode 加一个 hook
+(add-hook 'magit-blame-mode-hook (lambda () (when evil-local-mode (evil-initialize-state))))
+
+(evil-mode 1)
 (setq evil-insert-state-cursor 'bar)
 
 ;; Silence line out of range error.
