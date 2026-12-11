@@ -62,7 +62,7 @@
 (require 'diff-hl-dired)
 (add-hook 'dired-mode-hook 'diff-hl-dired-mode-unless-remote)
 
-(defun +diff-hl-find-hunk ()
+(defun my/diff-hl-find-hunk ()
   "Go to the next hunk, loop to the beginning of the file."
   (interactive)
   (let ((next-hunk (diff-hl-search-next-hunk))

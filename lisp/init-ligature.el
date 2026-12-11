@@ -25,7 +25,7 @@
 (require 'dash)
 
 ;; default font ligatures ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-(defun +correct-symbol-bounds-with-TAB (pretty-alist)
+(defun my/correct-symbol-bounds-with-TAB (pretty-alist)
   "Prepend a TAB character to each symbol in this alist, this way
 compose-region called by prettify-symbols-mode will use the correct
 width of the symbols instead of the width measured by char-width."
@@ -35,14 +35,14 @@ width of the symbols instead of the width measured by char-width."
           pretty-alist))
 
 
-(defun +create-ligature-list (ligatures codepoint-start)
+(defun my/create-ligature-list (ligatures codepoint-start)
   "Create an alist of strings to replace with codepoints starting
 from codepoint-start."
   (let ((codepoints (-iterate '1+ codepoint-start (length ligatures))))
     (-zip-pair ligatures codepoints)))
 
 ;; M-x list-character-sets
-(setq +font-ligatures
+(setq my/font-ligatures
       (let ((ligature-chars '("www" "**" "***" "**/" "*>" "*/" "\\\\" "\\\\\\"
                               "{-" "[]" "::" ":::" ":=" "!!" "!=" "!==" "-}"
                               "--" "---" "-->" "->" "->>" "-<" "-<<" "-~"
@@ -57,27 +57,27 @@ from codepoint-start."
                               "<~~" "</" "</>" "~@" "~-" "~=" "~>" "~~" "~~>" "%%"
                               "x" ":" "+" "+" "*")))
         ;; Private Use Area 57600
-        (+correct-symbol-bounds-with-TAB (+create-ligature-list ligature-chars #Xe100))))
+        (my/correct-symbol-bounds-with-TAB (my/create-ligature-list ligature-chars #Xe100))))
 
 
-(defun +set-font-ligature-chars ()
+(defun my/set-font-ligature-chars ()
   "Add fira code ligatures for use with prettify-symbols-mode."
   (setq prettify-symbols-alist
-        (append +font-ligatures prettify-symbols-alist))
+        (append my/font-ligatures prettify-symbols-alist))
   (prettify-symbols-mode))
 
 
 ;; affect monospace font
-;; (add-hook 'prog-mode-hook '+set-font-ligature-chars)
-;; (add-hook 'sql-mode-hook '+set-font-ligature-chars)
+;; (add-hook 'prog-mode-hook 'my/set-font-ligature-chars)
+;; (add-hook 'sql-mode-hook 'my/set-font-ligature-chars)
 
 ;; no use font-ligatures in org-mode
 ;; (with-eval-after-load 'org
-;;   (add-hook 'org-mode-hook '+set-font-ligature-chars))
+;;   (add-hook 'org-mode-hook 'my/set-font-ligature-chars))
 
 
 ;; org-mode-hook ligatures ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-(defun +customized-org-ligature-chars ()
+(defun my/customized-org-ligature-chars ()
   (let ((fancy-chars '(("lambda"           . ?λ)
                        ("#+PROPERTY:"      . ?⚙)
                        ("#+LATEX_CLASS:"   . ?C) ;; 🄲
@@ -104,11 +104,11 @@ from codepoint-start."
   (prettify-symbols-mode))
 
 (with-eval-after-load 'org
-  (add-hook 'org-mode-hook '+customized-org-ligature-chars))
+  (add-hook 'org-mode-hook 'my/customized-org-ligature-chars))
 
 
 ;; emacs-lisp-mode-hook ligatures ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-(defun +customized-elisp-ligature-chars ()
+(defun my/customized-elisp-ligature-chars ()
   (let ((fancy-chars '(("lambda"           . ?λ)
                        ("\\pagebreak"      . 128204)
                        ("#+tblfm:"         . ?∴)
@@ -118,7 +118,7 @@ from codepoint-start."
           (append fancy-chars prettify-symbols-alist)))
   (prettify-symbols-mode))
 
-(add-hook 'emacs-lisp-mode-hook '+customized-elisp-ligature-chars)
+(add-hook 'emacs-lisp-mode-hook 'my/customized-elisp-ligature-chars)
 
 
 (provide 'init-ligature)

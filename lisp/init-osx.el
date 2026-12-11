@@ -39,7 +39,7 @@
 (add-to-list 'default-frame-alist '(ns-transparent-titlebar . nil))
 
 ;; Useful when use an external keyboard
-(defun +osx-swap-option-and-command ()
+(defun my/osx-swap-option-and-command ()
   "Swap `mac-option-modifier' and `mac-command-modifier'."
   (interactive)
   (cl-rotatef mac-option-modifier mac-command-modifier)

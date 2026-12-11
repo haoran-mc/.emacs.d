@@ -165,7 +165,7 @@
     ("r" highlight-regexp "regexp" :exit t)
     ("u" unhighlight-regexp "unregexp" :exit t))
    "Hunk"
-   (("h" +diff-hl-find-hunk "find hunk")
+   (("h" my/diff-hl-find-hunk "find hunk")
     ("n" diff-hl-next-hunk "next hunk")
     ("p" diff-hl-previous-hunk "prev hunk")
     ("s" diff-hl-stage-current-hunk "stage hunk")

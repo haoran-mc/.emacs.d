@@ -24,7 +24,7 @@
 
 ;;; Code:
 
-(defun +win-num ()
+(defun my/win-num ()
   (let ((n (window-numbering-get-number)))
     (alist-get
      n
@@ -39,9 +39,9 @@
        (8 . "❽")
        (9 . "❾")))))
 
-(defvar +smart-file-name-cache nil)
+(defvar my/smart-file-name-cache nil)
 
-(defun +shorten-long-path (path)
+(defun my/shorten-long-path (path)
   (let ((paths (split-string path "/")))
     (if (< (length paths) 3)
         path
@@ -54,30 +54,30 @@
                                              it))))))
                    "/"))))
 
-(defun +smart-file-name ()
+(defun my/smart-file-name ()
   "Get current file name, if we are in project, the return relative path to the project root, otherwise return absolute file path.
 This function is slow, so we have to use cache."
   (let ((vc-dir (vc-root-dir))
         (bfn (buffer-file-name (current-buffer))))
     (cond
      ((and bfn vc-dir)
-      (+shorten-long-path (file-relative-name bfn vc-dir)))
+      (my/shorten-long-path (file-relative-name bfn vc-dir)))
      (bfn bfn)
      (t (buffer-name)))))
 
-(defun +smart-file-name-cached ()
+(defun my/smart-file-name-cached ()
   (let ((cache-key (list (current-buffer) (buffer-file-name))))
-    (if (equal cache-key (car +smart-file-name-cache))
-      (cdr +smart-file-name-cache)
-      (let ((file-name (+smart-file-name)))
-        (setq +smart-file-name-cache
+    (if (equal cache-key (car my/smart-file-name-cache))
+        (cdr my/smart-file-name-cache)
+      (let ((file-name (my/smart-file-name)))
+        (setq my/smart-file-name-cache
               (cons cache-key file-name))
         file-name))))
 
 ;; time...
 (setq mode-line-misc-info (cdr mode-line-misc-info))
 
-(defun +format-mode-line ()
+(defun my/format-mode-line ()
   (let* ((bg-mode (frame-parameter nil 'background-mode))
          (arrow-color (if (eq bg-mode 'light) "red" "#FEDD38"))
          (vc-color (if (eq bg-mode 'light) "#859901" "#859901"))
@@ -88,10 +88,10 @@ This function is slow, so we have to use cache."
                 (:eval (when (bound-and-true-p meow-mode) (meow-indicator)))
                 " "
                 ;; TODO check the length of file-name
-                (:eval (let ((file-name (+smart-file-name-cached)))
+                (:eval (let ((file-name (my/smart-file-name-cached)))
                          (if (and buffer-file-name (buffer-modified-p))
                              (propertize file-name 'face '(:foreground ,arrow-color))
-			               file-name)))
+                           file-name)))
                 " "
                 (:eval (when (> (window-width) 90)
                          (let ((vc-mode-value vc-mode))
@@ -117,7 +117,7 @@ This function is slow, so we have to use cache."
             rhs-str)))
 
 
-(setq-default header-line-format '((:eval (+format-mode-line))))
+(setq-default header-line-format '((:eval (my/format-mode-line))))
 (setq-default mode-line-format nil)
 
 
