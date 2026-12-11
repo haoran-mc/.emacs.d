@@ -36,8 +36,6 @@
       tab-bar-new-tab-to 'rightmost)
 
 
-(require 'func-lazy) ;; create scratch buffer
-
 (defun my/tab-bar-switch-to-tab (name)
   "Switch to the tab by NAME.
 If NAME does not exist among current tabs, create a new tab with NAME."

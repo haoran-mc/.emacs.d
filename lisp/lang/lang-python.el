@@ -22,12 +22,8 @@
 ;;
 
 ;;; Require:
-;; remember-init
-(require 'func-lazy)
-
 ;; Mode association (autoload python-mode for *.py files)
 (require 'python)
-
 
 ;;; Code:
 (defun python-mode-delete-trailing-whitespace ()

@@ -23,7 +23,6 @@
 
 ;;; Code:
 ;;
-(require 'func-lazy)
 
 (defun my/org-narrow-dwim ()
   "如果当前是 narrow 状态则 widen，否则 narrow to subtree 并展开"
@@ -57,12 +56,12 @@
 
 Optional for Org-mode file: `LINK'."
   (let ((gif-image (create-image file))
-		(tmp-buf (get-buffer-create "*Org-mode GIF image animation*")))
-	(switch-to-buffer tmp-buf)
-	(erase-buffer)
-	(insert-image gif-image)
-	(image-animate gif-image nil t)
-	(local-set-key (kbd "q") 'bury-buffer)))
+        (tmp-buf (get-buffer-create "*Org-mode GIF image animation*")))
+    (switch-to-buffer tmp-buf)
+    (erase-buffer)
+    (insert-image gif-image)
+    (image-animate gif-image nil t)
+    (local-set-key (kbd "q") 'bury-buffer)))
 
 
 (provide 'func-org)

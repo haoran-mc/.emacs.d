@@ -79,9 +79,8 @@
 
 (lazy-load-global-keys '(("M-0" . treemacs-select-window)) "init-treemacs")
 
-(lazy-load-global-keys '(("M-l" . my/downcase-word) ;; downcase-word
-                         ("M-u" . my/upcase-word)) ;; upcase-word
-                       "func-lazy")
+(lazy-load-set-keys '(("M-l" . my/downcase-word) ;; downcase-word
+                      ("M-u" . my/upcase-word))) ;; upcase-word
 
 (lazy-load-global-keys '(("M-s" . symbol-overlay-put)) "init-symbol-overlay") ;; tab-to-tab-stop
 (lazy-load-set-keys '(("M-y" . consult-yank-pop))) ;; yank-pop
@@ -123,7 +122,7 @@
                       ("C-c b r" . bookmark-rename)
                       ("C-c b d" . bookmark-delete)
                       ("C-c b s" . bookmark-save)))
-(lazy-load-global-keys '(("C-c b x" . my/create-scratch-buffer)) "func-lazy")
+(lazy-load-set-keys '(("C-c b x" . my/create-scratch-buffer)))
 (lazy-load-set-keys '(("C-c b b" . consult-buffer)))
 
 ;; c for code

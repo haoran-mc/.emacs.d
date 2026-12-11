@@ -19,9 +19,7 @@
 ;; along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 ;;; Commentary:
-;; 1. 需要预加载的函数放在这，不需要预加载的函数放在 func-lazy.el
-;;    不应该出现 (lazy-load-global-keys '(...) "init-funcs") 的表达
-;; 2. 内部调用的函数使用 my/ 前缀，手动调用的函数使用 ran/ 前缀
+;; 1. 内部调用的函数使用 my/ 前缀，手动调用的函数使用 ran/ 前缀
 
 ;;; Code:
 
@@ -74,6 +72,72 @@
          (require 'css-sort)
          (css-sort))
         (t (message "Current mode is not supported, so not reload"))))
+
+;;;###autoload
+(defun my/upcase-word ()
+  "Convert the entire word at point to uppercase."
+  (interactive)
+  (save-excursion
+    (let ((bounds (bounds-of-thing-at-point 'symbol)))
+      (when bounds
+        (upcase-region (car bounds) (cdr bounds))))))
+
+;;;###autoload
+(defun my/downcase-word ()
+  "Convert the entire word at point to lowercase."
+  (interactive)
+  (save-excursion
+    (let ((bounds (bounds-of-thing-at-point 'symbol)))
+      (when bounds
+        (downcase-region (car bounds) (cdr bounds))))))
+
+;;;###autoload
+(defun my/merge-line-down ()
+  "Merge the current line with the line below it."
+  (interactive)
+  (next-line)
+  (delete-indentation))
+
+;;;###autoload
+(defun my/clear-current-line ()
+  "Delete the current line without removing the final newline."
+  (interactive)
+  (delete-region (point-at-bol) (point-at-eol)))
+
+;;;###autoload
+(defun my/smart-kill-line ()
+  "Kill to the end of the line and kill whole line on the next call.
+1. xxx|xxx  kill-line
+2. xxxxxx|  clear-current-line
+3. |xxxxxx  clear-current-line
+4. |        kill-line"
+  (interactive)
+  (let ((orig-point (point)))
+    (move-end-of-line 1)
+    (cond ((bolp) (kill-line))           ;; 空行
+          ((= orig-point (point))        ;; 光标位于行尾
+           (my/clear-current-line))
+          ((= orig-point (point-at-bol)) ;; 光标位于行首
+           (my/clear-current-line))
+          (t (goto-char orig-point)      ;; 光标位于行中
+             (kill-line)))))
+
+;;;###autoload
+(defun my/mark-whole-word ()
+  "Mark the whole word at point without moving the cursor."
+  (interactive)
+  (let ((bounds (bounds-of-thing-at-point 'word)))
+    (when bounds
+      (push-mark (car bounds) t t)
+      (goto-char (cdr bounds)))))
+
+;;;###autoload
+(defun my/create-scratch-buffer ()
+  "Create a scratch buffer."
+  (interactive)
+  (switch-to-buffer (get-buffer-create "*scratch*"))
+  (lisp-interaction-mode)
+  (read-only-mode 0))
 
 ;;;###autoload
 (defun my/xah-show-formfeed-as-line ()
