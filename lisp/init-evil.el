@@ -25,36 +25,37 @@
 ;;; Code:
 (require 'init-macros)
 
-(setq evil-disable-insert-state-bindings t
+(setq evil-disable-insert-state-bindings t                  ;; 插入状态使用大部分 Emacs 原生按键
 
       ;; window behavior
       evil-split-window-below t
       evil-vsplit-window-right t
 
       ;; ex / search behavior
-      evil-ex-complete-emacs-commands nil
-      evil-ex-interactive-search-highlight 'selected-window
+      evil-ex-complete-emacs-commands nil                   ;; 在 ex 命令行按 TAB 不补全 emacs 命令
+      evil-ex-interactive-search-highlight 'selected-window ;; 输入搜索内容时，只在当前窗格高亮匹配项
 
       ;; motion / editing behavior
-      evil-respect-visual-line-mode t
-      evil-want-integration t
-      evil-want-keybinding nil
-      evil-want-fine-undo t
-      evil-want-C-g-bindings t
-      evil-want-C-u-scroll t
-      evil-symbol-word-search t)
+      evil-respect-visual-line-mode t                       ;; 开启 visual-line-mode 时，上下移动按屏幕上的折行计算
+      evil-want-integration t                               ;; 加载 evil 与其他 emacs 功能的集成代码
+      evil-want-keybinding nil                              ;; 跳过 evil 为其他主模式提供的默认按键和初始状态
+      evil-want-fine-undo t                                 ;; 按 emacs 的规则分步撤销插入状态中的编辑
+      evil-want-C-g-bindings t                              ;; 用 g C-g 统计字数
+      evil-want-C-u-scroll t                                ;; 用 C-u 向上滚动，默认滚半屏
+      evil-symbol-word-search t)                            ;; 用 * 和 # 向前或向后搜索光标处的整个符号
 
 ;; before ↑
 (require 'evil)
+
+(dolist (mode '(eshell-mode term-mode vterm-mode
+                            magit-mode magit-popup-mode vc-annotate-mode
+                            dired-mode dirvish-mode treemacs-mode
+                            org-agenda-mode xref--xref-buffer-mode
+                            Info-mode))
+  (evil-set-initial-state mode 'emacs))
 (evil-mode 1)
 
-(setq evil-insert-state-cursor 'bar
-      evil-emacs-state-modes '(eshell-mode term-mode vterm-mode ;; term mode
-                                           magit-mode magit-popup-mode vc-annotate-mode ;; git
-                                           dired-mode dirvish-mode treemacs-mode ;; dired mode
-                                           org-agenda-mode ;; org mode
-                                           xref--xref-buffer-mode
-                                           ))
+(setq evil-insert-state-cursor 'bar)
 
 ;; Silence line out of range error.
 (shut-up! #'evil-indent)
@@ -74,9 +75,6 @@
 
 (with-eval-after-load 'org
   (evil-define-key 'normal org-mode-map (kbd "/") #'consult-line))
-
-(with-eval-after-load 'info ;; 显式绑定，优先级高于 evil-emacs-state-modes
-  (evil-set-initial-state 'Info-mode 'emacs))
 
 (provide 'init-evil)
 ;;; init-evil.el ends here
