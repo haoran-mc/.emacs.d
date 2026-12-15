@@ -76,6 +76,10 @@
 
 ;; ediff ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (require 'ediff) ;; 内置的可视化 diff 工具
+;; a    取 A 的内容覆盖 B
+;; r b  如果刚才按了 a，恢复 B 这个块被覆盖前的内容
+;; w b  保存 B 文件
+;; C-l  手动滚动后，按 C-l 围绕当前差异重新对齐
 
 ;; (add-hook 'ediff-before-setup-hook 'ediff-save-window-conf)
 ;; (add-hook 'ediff-quit 'ediff-restore-window-conf)
@@ -90,6 +94,14 @@
       ediff-window-setup-function 'ediff-setup-windows-plain        ;; 控制面板和内容显示在同一个 Emacs 框架中
       ediff-split-window-function 'split-window-horizontally        ;; 比较时将两个版本左右并排显示
       ediff-merge-split-window-function 'split-window-horizontally) ;; 合并时将两个待合并的版本左右并排显示
+
+(add-hook 'ediff-keymap-setup-hook
+          (lambda ()
+            (define-key ediff-mode-map "q" ;; 无需二次确认，直接退出当前 Ediff 会话
+                        (lambda (arg)
+                          (interactive "P")
+                          (setq this-command 'ediff-quit)
+                          (ediff-really-quit arg)))))
 
 
 ;; gitignore ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
