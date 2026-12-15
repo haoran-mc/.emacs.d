@@ -68,12 +68,17 @@
 
 *常用命令：*
 
-- ~M-x straight-pull-all~ ：更新所有包仓库
-- ~M-x straight-rebuild-package~ ：重建单个包
-- ~M-x straight-rebuild-all~ ：重建全部包
-- ~M-x straight-check-all~ ：检查本地包状态
-- ~M-x straight-freeze-versions~ ：写入当前版本锁定文件
-- ~M-x straight-thaw-versions~ ：按版本锁定文件恢复版本
+- M-x straight-pull-all：更新所有包仓库
+- M-x straight-rebuild-package：重建单个包
+- M-x straight-rebuild-all：重建全部包
+- M-x straight-check-all：检查本地包状态
+- M-x straight-freeze-versions：写入当前版本锁定文件
+- M-x straight-thaw-versions：按版本锁定文件恢复版本
+
+
+1. M-x straight-pull-package RET painting-theme RET，拉取新版主题；
+2. M-x straight-rebuild-package RET painting-theme RET，重新编译，更新旧的 .elc；
+3. M-x straight-freeze-versions 锁版本，下次使用 straight-thaw-versions 恢复当前版本；
 
 
 *使用上的注意点：*
