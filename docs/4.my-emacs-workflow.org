@@ -2,33 +2,91 @@
 #+DATE: 2024-01-09 11:01 Tue
 #+STARTUP: showeverything
 
-# 不使用 agenda，太难用了。
+* 工作环境
+平常在 macOS 下工作，使用 VS Code 的 Codex 插件和 AI 交互，终端使用 Alacritty。
 
-* 初始布局
+翻了一下自己的 keyfreq，发现我平常在 Emacs 里面做的事情也就两件，一是使用 org-mode 记笔记，二是 review AI 写的代码。
+
+| 功能                     | 使用情况         |
+|-------------------------+----------------|
+| Org-mode                | 核心            |
+| Evil                    | 核心            |
+| Magit                   | 核心            |
+| Dired / Dirvish         | 高频            |
+| Treemacs                | 高频            |
+| Consult                 | 高频            |
+| Vertico                 | 高频            |
+| Bookmark                | 高频            |
+| Tab-bar                 | 高频            |
+| Xref                    | 高频            |
+| Symbol-overlay          | 高频            |
+| Hydra                   | 形成自己的工作流  |
+| Elisp                   | 编写和维护大量配置 |
+| Eshell                  | 低频            |
+| Org Agenda              | 低频            |
+| Org Capture             | 低频            |
+| Org-journal 日记         | 低频            |
+| Gptel                   | 低频            |
+| GDB / Dape 断点调试       | 不使用           |
+| 双向链接笔记（Org-roam）   | 不使用           |
+| 习惯打卡（Org Habit）      | 不使用           |
+| 番茄钟（Org Pomodoro）    | 不使用           |
+| 间隔重复记忆（Org Drill）  | 不使用           |
+| Org Present（用Org做演示） | 不使用           |
+| Citar 文献管理            | 不使用           |
+| PDF Tools 阅读 PDF       | 不使用           |
+| Org Noter 做 PDF 随页笔记 | 不使用           |
+| Nov 阅读 EPUB 电子书      | 不使用           |
+| Gnus / mu4e 收发邮件      | 不使用           |
+| Elfeed 订阅 RSS          | 不使用           |
+| EWW 浏览网页              | 不使用           |
+| ERC IRC 聊天             | 不使用           |
+| EMMS 播放音乐             | 不使用           |
+
+| 场景        | 工具                 |
+|------------+---------------------|
+| AI 编写代码  | Codex               |
+| AI 交互     | VS Code / Codex App |
+| Review 代码 | Emacs               |
+| 阅读源码     | Emacs               |
+| Git 操作    | Magit               |
+| 知识管理     | Org-mode            |
+| 工作笔记     | Org-mode            |
+| 终端        | Alacritty           |
+| 日程管理     | 独立日历软件           |
+
+* 布局、窗口
 启动 emacs 时展示 =./resources/initial-scratch-message.txt= 中的内容，里面是一些我的任务事项。
 
-页面的布局秉承着干净的原则，会默认隐藏菜单栏、工具栏，并使用 header-line 代替广泛使用的 modeline，tab-bar 也只会在多于一个标签时展示。
+页面默认隐藏菜单栏、工具栏，并使用 header-line 代替广泛使用的 modeline，tab-bar 只在多于一个标签时展示。
 
-- 由于插件市场中的 modeline 都会尽量展示更多的信息，不仅会拖慢加载速度，而且多数信息的使用频率并不高，所以就自定义了一个 [[https://github.com/haoran-mc/.emacs.d/blob/main/lisp/init-modeline.el][header-line]]，只显示必要内容。
+- 插件市场中的 modeline 会尽量展示更多的信息，视觉嘈杂，自定义了 [[https://github.com/haoran-mc/.emacs.d/blob/main/lisp/init-modeline.el][header-line]] 只显示必要内容；
 
-* 模式编辑 - Evil
+*窗口*
+- [[https://github.com/manateelazycat/toggle-one-window][toggle-one-window]]，全屏当前窗口；
+- spacemacs/alternate-buffer，在 spacemacs 中学习到的一个函数，可以用这个命令来快速切换历史记录中前后两个 buffers。区别于 bury-buffer/unbury-buffer，这个函数会记住每个标签页、每个窗口历史记录中前后两个 buffers；
 
-* 搜索切换
-搜索功能是一个编辑器最常用的功能。
+1. 使用 C-w 作为窗口跳转的前缀；
 
+* 编辑（org、代码）
+- 自动保存：[[https://github.com/manateelazycat/auto-save][auto-save]]，利用是 Emacs 内在的 idle 机制，当用户停下手指头 1 秒以后，它会自动保存所有未保存的文件；
+- 智能补全：eglot + corfu；
+- [[https://github.com/casouri/vundo][vundo]]，Emacs 自身的撤销功能非常混乱。vundo 这个插件可以可视化的回退到到任意撤销分支上，还不会出现对文件内容本身的干扰。在实际使用中，如果是想要撤销刚刚的改动，我会使用 Emacs 原生的 undo 函数，不会弹出 minibuffer 造成编辑打断。在较多的撤销场景下就会使用 vundo，可视化的操作更易控制，减少心智负担；
+
+*搜索*
 ivy 因为功能太全，臃肿不易维护。
 
 - vertico 提供了垂直的 minibuffer 样式；
 - consult 替换了 emacs 原生的如 recentf、mark、bookmark 等功能，更强大的搜索能力；
 
-* 代码编辑
-- 自动保存：[[https://github.com/manateelazycat/auto-save][auto-save]]，Emacs 内在的保存机制设计得非常麻烦， 保存时到处丢临时版本内容， 很容易污染项目目录。 平常调试也比较麻烦， 万一没保存， 编译或者启动脚本都会发现行为不对。 auto-save 利用是 Emacs 内在的 idle 机制， 当用户停下手指头 1 秒以后， 它就会自动保存所有未保存的文件；
-- 智能补全：eglot + corfu；
+* code review
+AI 时代已经不再手写代码，但是 review AI 代码还是需要的。AI 改完代码以后，我还是习惯回到 Emacs 里打开 Magit，先看看它动了哪些文件，再一个一个展开看 diff。
 
-*代码编辑：*
-- [[https://github.com/casouri/vundo][vundo]]，Emacs 自身的撤销功能非常强大，只是有时候会反自觉，因为它可以对撤销进行撤销，用的久了就会头晕, 而且如果一个文件的改动很大，还会导致你污染了编辑内容还回不到撤销之前的状态。vundo 这个插件可以可视化的回退到到任意撤销分支上，还不会出现对文件内容本身的干扰。在实际使用中，如果是想要撤销刚刚的改动，我会使用 Emacs 原生的 undo 函数，不会弹出 minibuffer 造成编辑打断。在较多的撤销场景下就会使用 vundo，可视化的操作更易控制，减少心智负担；
-- highlight-parentheses，高亮括号匹配；
-- consult-yank-pop，consult 的剪切板功能，能够储存多条剪切板；
+所以平常使用得比较多的功能也就这么几个：
+
+- 知道文件名使用 consult-fd，知道一段代码使用 consult-ripgrep，想看看同级目录下还有哪些文件就打开 Treemacs 或者 Dired；
+- 在当前文件里面看一个变量在哪些地方使用了，按 M-s 使用 symbol-overlay 高亮，再按 n/p 前后跳转。要跳到另外一个文件看函数定义，就使用 xref；
+- 经常需要对照着看两个文件，习惯左右分屏。只是在两个 buffer 之间来回切换的话，按 C-<tab> 就够了。
 
 *位置跳转：*
 - remember-init 和 remember-jump，可惜 Emacs 中并没有 Vim 中的 ~C-o~ 功能，没有实时记录每次跳转的位置，所以使用这两个函数在需要的时候记录一下当前位置，方便后面快速跳转。在实际使用中，更多的是在 lsp-bridge 查询 references 时，记录一下 reference 的位置，然后关闭 lsp-bridge view 视图关闭后跳转到正确的 reference 位置；
@@ -42,25 +100,12 @@ ivy 因为功能太全，臃肿不易维护。
 - eval-expression，执行简单的表达式；
 - eldoc，实时的知道当前 Elisp 函数的参数类型，不用反复查看函数的定义；
 
-* 窗口管理
-- [[https://github.com/manateelazycat/toggle-one-window][toggle-one-window]]，我平常大部分时间写代码都是左右两个窗口写代码，但是偶而遇到当前行太长的情况，就会调用 toggle-one-window 这个函数短时全屏查看这部分代码，再次调用 toggle-one-window 会复原之前的窗口布局；
-- [[https://github.com/karthink/popper][popper]]，Emacs 本身的弹窗规则比较混乱，当查看一些按键和函数的帮助信息或者 Emacs 弹出了一些报错，这时候处理完这些临时信息后，原来的窗口布局就被弄乱了，还需要花费时间去分屏切换。popper 这个插件就是用来解决这个问题的， 安装好以后， 当 Emacs 再次弹出临时窗口时， 只需要执行 popper-toggle-latest 这个命令就可以快速回到弹出窗口之前的窗口布局；
-- spacemacs/alternate-buffer，在 spacemacs 中学习到的一个函数，可以用这个命令来快速切换历史记录中前后两个 buffers。区别于 bury-buffer/unbury-buffer，这个函数会记住每个标签页、每个窗口历史记录中前后两个 buffers；
+* 低频使用的功能
+- eshell，偶尔会打开执行几条命令，平常编译、运行程序还是习惯在 Alacritty 里面操作；
+- gptel，在 Emacs 里面折腾过怎么接入 AI，平常用得最多的还是 VS Code 里面的 Codex；
+- yasnippet，新建 org 文件的时候会自动展开文件头，自己手动新建、修改 snippet 的次数倒是很少；
+- avy，看 keyfreq 才发现，虽然配置了跳转到某一行、某个单词的快捷键，实际在阅读代码的时候，我还是习惯按着 j、k 上下移动。
 
-*窗口跳转：*
+*我不愿意在 Emacs 里面做的事情*
 
-1. 使用 C-w 作为窗口跳转的前缀；
-
-* 按键管理
-- [[https://github.com/manateelazycat/lazy-load][lazy-load]]，根据按键的配置文件动态生成 autoload 代码， 用户第一次按快捷键的时候, 再动态加载某个插件模块， 光通过这一项技术就可以把任意复杂的 Emacs 配置启动时间降低到 1 秒以下；
-- [[https://github.com/abo-abo/hydra][hydra]]，自动生成菜单并分组管理按键，减少一些不常用 minor-mode 下的键记忆负担；
-
-
------
-- 对于一定由键触发的 packages，使用 lazy-load 加载；
-- 不需要键触发的 packages、或是一些基础服务，直接在 init.el 中加载；
-- 手动加载的 package，写一个 ran/package-* 的加载函数，比如 rainbow-mode；
-- 一些全局的函数在 hydra-main/body 中定义，如 fullscreen；
-- 特定的 minor-mode 下，hydra-*/body 中定义键，如 treemacs；
-
-关于一个函数、一个功能应该被绑定到哪个键上，请看 [[https://github.com/haoran-mc/.emacs.d/blob/main/docs/2.master-my-bindings.org][how to master my bindings]].
+- org-agenda，以前还专门给自己留了一个入口，只列出有哪些 TODO 项。为了看这么几个 TODO，还要考虑 capture 的时候怎么分类，要不要加优先级，什么时候用 SCHEDULED、什么时候用 DEADLINE，太麻烦了。现在连这个入口也不用了，如果一个工具的使用心智负担很重，那么这个工具一定用不起来；
