@@ -36,15 +36,18 @@
                               (keyfreq-autosave-mode 1))))
 
 
-
 (with-eval-after-load 'keyfreq
   (setq keyfreq-excluded-commands
-        '(self-insert-command
-          org-self-insert-command
-          mac-mwheel-scroll
-          undefined))
+        '(self-insert-command      ;; 普通字符输入
+          org-self-insert-command  ;; org 模式下的字符输入
+          mac-mwheel-scroll        ;; macOS 滚轮和触控板滚动
+          evil-backward-char       ;; h 左移
+          evil-next-line           ;; j 下移
+          evil-previous-line       ;; k 上移
+          evil-forward-char        ;; l 右移
+          undefined))              ;; 未定义的按键
   (setq keyfreq-excluded-regexp
-        '("^acm-")))
+        '("^acm-")))               ;; 排除所有以 acm- 开头的补全命令
 
 
 (keyfreq-mode 1)
