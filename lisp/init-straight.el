@@ -42,7 +42,6 @@
     (orderless :type git :host github :repo "oantolin/orderless")
     (marginalia :type git :host github :repo "minad/marginalia")
     (consult :type git :host github :repo "minad/consult")
-    (rg :type git :host github :repo "dajva/rg.el")
 
     ;; ui
     (painting-theme :type git :host github :repo "haoran-mc/painting-theme")
@@ -94,7 +93,6 @@
     (valign :type git :host github :repo "casouri/valign")
     (symbol-overlay :type git :host github :repo "wolray/symbol-overlay")
     (fanyi :type git :host github :repo "condy0919/fanyi.el")
-    (popup :type git :host github :repo "auto-complete/popup-el")
     (benchmark-init :type git :host github :repo "dholm/benchmark-init-el") ;; 对 emacs 初始化进行基准测试
 
     compat ;; 为旧版 emacs 提供新版 API 的兼容实现

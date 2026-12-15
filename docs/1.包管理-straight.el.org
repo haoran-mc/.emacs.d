@@ -1,3 +1,4 @@
+#+STARTUP: showeverything
 
 - *package.el* ：无法固定包的版本，每次更新都会拉取最新版本；
 - *use-package* ：不是包管理器，是声明配置和懒加载方式的工具，可以和 package.el、straight.el 一起用；
