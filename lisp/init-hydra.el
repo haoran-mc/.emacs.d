@@ -66,7 +66,8 @@
     ("-" ran/smaller-font "zoom out"))
    "Toggle"
    (("t i" my/toggle-indent-tabs-mode "tab indent" :exit t)
-    ("t r" rainbow-mode "rainbow" :exit t))))
+    ("t r" rainbow-mode "rainbow" :exit t)
+    ("t w" toggle-truncate-lines "wrap long lines" :exit t))))
 
 (global-set-key (kbd "M-h") #'hydra-main/body)
 
