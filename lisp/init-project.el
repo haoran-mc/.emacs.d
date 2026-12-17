@@ -26,14 +26,7 @@
 
 (require 'project)
 
-(defun project-find-go-module (dir)
-  (when-let ((root (locate-dominating-file dir "go.mod")))
-    (cons 'go-module root)))
-
-(cl-defmethod project-root ((project (head go-module)))
-  (cdr project))
-
-(add-hook 'project-find-functions #'project-find-go-module)
+(add-to-list 'project-vc-extra-root-markers "go.mod") ;; 让 Eglot 将同一仓库里的各个 Go 模块识别为独立项目
 
 (provide 'init-project)
 ;;; init-project.el ends here
