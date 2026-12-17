@@ -29,46 +29,45 @@
 ;; Explicit binding makes it load lazily although it's the default.
 ;; See `magit-define-global-key-bindings' for more information.
 ;; magit ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-(setq magit-diff-refine-hunk t
-      magit-diff-paint-whitespace nil
-      magit-ediff-dwim-show-on-hunks t
-      magit-display-buffer-function 'magit-display-buffer-same-window-except-diff-v1)
+(setq magit-diff-refine-hunk t            ;; 选中差异块时，按单词高亮行内差异
+      magit-diff-paint-whitespace nil     ;; 不额外高亮空白字符
+      magit-ediff-dwim-show-on-hunks t    ;; 在差异块上用 Ediff 查看已暂存或未暂存的改动
+      magit-display-buffer-function 'magit-display-buffer-same-window-except-diff-v1) ;; 在当前窗口打开 Magit，差异和进程输出另开窗口
 
 ;; similar to vc-annotate, vc-region-history
 (setq magit-blame-styles
-      '((margin
-         (margin-width . 32)
-         (margin-format . ("%C %c %f"))
-         (margin-face . magit-blame-margin)
-         (margin-body-face . magit-blame-dimmed)
-         (show-message . t))))
+      '((margin                                  ;; 在左侧边栏显示每行的提交信息
+         (margin-width . 32)                     ;; 边栏宽度为 32 列
+         (margin-format . ("%A %a %f"))          ;; 显示作者时间和作者名，末尾用空格补齐
+         (margin-face . magit-blame-margin)      ;; 边栏使用默认的 blame 样式
+         (margin-body-face . magit-blame-dimmed) ;; 同一提交块内，淡化首行以外的标注
+         (show-message . t))))                   ;; 移到另一个提交块时，在回显区显示提交摘要
 
 
 ;; vc ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; NOTE: `diff-hl' depends on `vc'
-(require 'vc)
-(setq vc-follow-symlinks t
-      vc-allow-async-revert t
-      vc-handled-backends '(Git))
+(require 'vc) ;; BUILT-IN 内置的版本控制工具，`diff-hl' 依赖 `vc'
+(setq vc-follow-symlinks t        ;; 通过软链接打开受版本控制的文件时，直接访问源文件
+      vc-allow-async-revert t     ;; 还原文件时，允许在差异显示完之前确认还原
+      vc-handled-backends '(Git)) ;; 只用 vc 管理 git 仓库
 
 
 ;; diff-hl ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; Highlight uncommitted changes using VC
-(require 'diff-hl)
-(add-hook 'magit-pre-refresh-hook 'diff-hl-magit-pre-refresh)
-(add-hook 'magit-post-refresh-hook 'diff-hl-magit-post-refresh)
+(require 'diff-hl) ;; 在窗口边缘高亮改动行
+(add-hook 'magit-pre-refresh-hook 'diff-hl-magit-pre-refresh)   ;; diff-hl 1.11.0 起已弃用，调用无效果
+(add-hook 'magit-post-refresh-hook 'diff-hl-magit-post-refresh) ;; Magit 刷新后，更新文件的改动标记
 (add-hook 'prog-mode-hook 'diff-hl-mode)
 
-(require 'diff-hl-dired)
-(add-hook 'dired-mode-hook 'diff-hl-dired-mode-unless-remote)
+(require 'diff-hl-dired) ;; 在 Dired 中标出有改动的文件
+(add-hook 'dired-mode-hook 'diff-hl-dired-mode-unless-remote) ;; 只在浏览本地目录时启用
 
 (defun my/diff-hl-find-hunk ()
   "Go to the next hunk, loop to the beginning of the file."
   (interactive)
   (let ((next-hunk (diff-hl-search-next-hunk))
         (prev-hunk (diff-hl-search-next-hunk t)))
-    (cond (next-hunk (goto-char (overlay-start next-hunk)))
-          (prev-hunk (progn
+    (cond (next-hunk (goto-char (overlay-start next-hunk))) ;; 跳到下一处改动的开头
+          (prev-hunk (progn                                 ;; 只剩前面有改动时，从文件开头重新找
                        (goto-line 1)
                        (goto-char (overlay-start (diff-hl-search-next-hunk)))))
           (t (message "No further hunks found")))))
