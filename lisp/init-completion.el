@@ -78,8 +78,8 @@
 
 
 ;; xref ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-(advice-add #'xref-find-references :after #'(lambda (&rest args) (recenter nil)))
-(advice-add #'xref-pop-marker-stack :after #'(lambda (&rest args) (recenter nil)))
+(with-eval-after-load 'xref
+  (add-hook 'xref-after-return-hook #'recenter)) ;; 跳转返回后居中
 
 
 ;; eglot ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
