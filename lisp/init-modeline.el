@@ -95,9 +95,9 @@ This function is slow, so we have to use cache."
          (mode-color (if (eq bg-mode 'light) "#258BD2" "#258BD2"))
          (position-color (if (eq bg-mode 'light) "#D33682" "#4FB3D8"))
          (lhs `((:eval (propertize " ❯ " 'face '(:foreground ,arrow-color)))
-                (:eval (when (fboundp 'rime-lighter) (rime-lighter)))
-                (:eval (when (bound-and-true-p meow-mode) (meow-indicator)))
-                " "
+                ,(my/evil-state-label)
+                ,(when (and defining-kbd-macro (bound-and-true-p evil-this-macro))
+                   (propertize (format "● REC @%c " evil-this-macro) 'face '(:foreground "#FF6C6B")))
                 ;; TODO check the length of file-name
                 (:eval (let ((file-name (my/smart-file-name-cached)))
                          (if (and buffer-file-name (buffer-modified-p))
@@ -117,11 +117,7 @@ This function is slow, so we have to use cache."
                           'face '(:foreground ,mode-color))))
                 (:eval (propertize "[%l:%c] " 'face 'font-lock-constant-face))
                 (:eval (propertize "%p " 'face '(:foreground ,position-color))) ;; Top, Bottom
-                ,(my/evil-state-label)
-                ,(when (and defining-kbd-macro (bound-and-true-p evil-this-macro))
-                   (propertize (format "● REC @%c" evil-this-macro)
-                               'face '(:foreground "#FF6C6B")))))
-         (ww (window-width))
+                ))
          (lhs-str (format-mode-line lhs))
          (rhs-str (format-mode-line rhs))
          (rhs-w (string-width rhs-str)))

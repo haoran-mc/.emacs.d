@@ -41,7 +41,6 @@
       inhibit-x-resources t       ;; 不使用 X 资源文件
       inhibit-default-init t      ;; 禁用默认的初始化步骤，确保用户的设置不会被覆盖
       inhibit-startup-screen t    ;; 不显示启动屏幕
-      inhibit-startup-message t   ;; 不显示启动消息
       inhibit-startup-buffer-menu t) ;; 启动时不显示缓冲区消息
 
 ;; Windows and scrolling ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -121,8 +120,7 @@
        (locate-user-emacs-file "resources/initial-scratch-message.txt")))
 
 ;; Minibuffer and confirmation ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-(setq use-short-answers t)
-(fset 'yes-or-no-p 'y-or-n-p)
+(setq use-short-answers t) ;; (fset 'yes-or-no-p 'y-or-n-p)
 
 ;; Inhibit switching out from `y-or-n-p' and `read-char-choice'
 (setq y-or-n-p-use-read-key t
@@ -241,24 +239,13 @@ Else, call `comment-or-uncomment-region' on the current line."
 (setq eval-expression-print-level nil)  ;; 设置执行表达式的深度没有限制
 (setq read-quoted-char-radix 16)        ;; 设置 引用字符 的基数
 
-;; Show line/column number and more
-;; show line/column/filesize in modeline
-(setq line-number-mode t
-      column-number-mode t
-      size-indication-mode nil
-      ;; No visual feedback on copy.
-      copy-region-blink-delay 0
-      ;; don't save current clipboard text before replacing it
-      save-interprogram-paste-before-kill nil
-      ;; eliminate duplicates
-      kill-do-not-save-duplicates t
-      ;; include '\n' when point starts at the beginning-of-line
-      kill-whole-line t
-      ;; show cwd when `shell-command' and `async-shell-command'
-      shell-command-prompt-show-cwd t
-      ;; show the name of character in `what-cursor-position'
-      what-cursor-show-names t
-      ;; List only applicable commands.
+(setq copy-region-blink-delay 0             ;; 复制时不闪动光标
+      save-interprogram-paste-before-kill t ;; 将系统剪贴板内容保存到 kill-ring，可以使用 M-y 找回
+      kill-do-not-save-duplicates t         ;; 避免连续保存重复的复制内容
+      kill-whole-line t                     ;; 行首 C-k 连同换行符一起剪切
+      shell-command-prompt-show-cwd t       ;; M-!、M-& 显示工作目录
+      what-cursor-show-names t              ;; C-x = 显示字符名称
+      ;; M-x 过滤不在声明适用范围内的命令
       ;;
       ;; ``` elisp
       ;; (defun foo ()
