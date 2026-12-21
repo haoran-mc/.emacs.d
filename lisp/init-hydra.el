@@ -41,7 +41,13 @@
                        :background-color ,(face-background 'tooltip nil t)
                        :foreground-color ,(face-foreground 'tooltip nil t)
                        :lines-truncate t
-                       :poshandler posframe-poshandler-window-top-right-corner)))
+                       :poshandler
+                       (lambda (info)
+                         (with-current-buffer (window-buffer (plist-get info :parent-window))
+                           (pcase major-mode ;; ((or '1-mode '2-mode) (posframe...))
+                             ('ediff-mode (posframe-poshandler-frame-bottom-right-corner info)) ;; ediff 面板低，使用默认的 window-top-right 被遮挡
+                             (_           (posframe-poshandler-window-top-right-corner info)) ;; default
+                             ))))))
 (hydra-set-posframe-show-params)
 (add-hook 'enable-theme-functions #'hydra-set-posframe-show-params)
 (add-hook 'disable-theme-functions #'hydra-set-posframe-show-params)
@@ -67,7 +73,10 @@
    "Toggle"
    (("t i" my/toggle-indent-tabs-mode "tab indent" :exit t)
     ("t r" rainbow-mode "rainbow" :exit t)
-    ("t w" toggle-truncate-lines "wrap long lines" :exit t))))
+    ("t w" toggle-truncate-lines "wrap long lines" :exit t))
+   "Window"
+   (("w o" other-window "other window(C-x o)"))
+   ))
 
 (global-set-key (kbd "M-h") #'hydra-main/body)
 
