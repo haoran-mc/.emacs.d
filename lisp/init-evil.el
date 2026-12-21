@@ -52,6 +52,7 @@
                             magit-blame-mode
                             dired-mode dirvish-mode treemacs-mode ;; dired mode
                             org-agenda-mode xref--xref-buffer-mode ;; org mode
+                            fanyi-mode
                             Info-mode))
   (evil-set-initial-state mode 'emacs))
 

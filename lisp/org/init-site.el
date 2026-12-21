@@ -129,7 +129,7 @@
           (insert (format "- [[file:%s][%s]]\n" file (file-name-nondirectory file)))))
       (write-region (point-min) (point-max) sitemap-file))))
 
-(defun ran/generate-sitemap()
+(defun ran/generate-sitemap ()
   "Generate a sitemap file for the Org files in mysite."
   (interactive)
   (let ((sitemap-file (concat ran--site-org-dir "/sitemap.org")))

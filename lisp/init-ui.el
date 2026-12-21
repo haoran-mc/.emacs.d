@@ -22,6 +22,20 @@
 ;;
 
 ;;; Code:
+(defun my/set-frame-vertical-alignment ()
+  "| Set the current frame's size(120x50) and position(445, 50)."
+  (interactive)
+  (let ((frame (selected-frame)))
+    (set-frame-size frame 120 50)
+    (set-frame-position frame 445 50)))
+
+(defun my/set-frame-horizontal-alignment ()
+  "- Set the current frame's size(141x40) and position(445, 50)."
+  (interactive)
+  (let ((frame (selected-frame)))
+    (set-frame-size frame 141 40)
+    (set-frame-position frame 445 50)))
+
 (defun random-choice (items)
   "Random choice in ITEMS."
   (let* ((size (length items))

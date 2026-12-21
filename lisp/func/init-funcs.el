@@ -166,33 +166,17 @@
     (message "Buffer is not visiting a file")))
 
 ;;;###autoload
-(defun ran/make-emacs-opaque ()
+(defun my/make-emacs-opaque ()
   "Make Emacs window opaque."
   (interactive)
   (set-frame-parameter (selected-frame) 'alpha '(100 100)))
 
 ;;;###autoload
-(defun ran/make-emacs-transparent ()
+(defun my/make-emacs-transparent ()
   "Make Emacs window transparent."
   (interactive)
   (set-frame-parameter (selected-frame) 'alpha '(85 60))
   (add-to-list 'default-frame-alist '(alpha (85 60))))
-
-;;;###autoload
-(defun ran/set-frame-vertical-alignment ()
-  "| Set the current frame's size(120x50) and position(445, 50)."
-  (interactive)
-  (let ((frame (selected-frame)))
-    (set-frame-size frame 120 50)
-    (set-frame-position frame 445 50)))
-
-;;;###autoload
-(defun ran/set-frame-horizontal-alignment ()
-  "- Set the current frame's size(141x40) and position(445, 50)."
-  (interactive)
-  (let ((frame (selected-frame)))
-    (set-frame-size frame 141 40)
-    (set-frame-position frame 445 50)))
 
 ;;; Stefan Monnier <foo at acm.org>. It is the opposite of fill-paragraph
 ;;;###autoload

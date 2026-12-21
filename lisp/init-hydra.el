@@ -68,11 +68,13 @@
     ("m" toggle-frame-maximized "maximized" :exit t)
     ("k" kill-this-buffer "kill this buffer" :exit t)
     ("r" my/reload-this-buffer "refresh file" :exit t)
-    ("+" ran/larger-font "zoom in") ;; text-scale-increase 只更改当前 buffer
-    ("-" ran/smaller-font "zoom out"))
+    ("+" my/larger-font "zoom in") ;; text-scale-increase 只更改当前 buffer
+    ("-" my/smaller-font "zoom out"))
    "Toggle"
    (("t i" my/toggle-indent-tabs-mode "tab indent" :exit t)
     ("t r" rainbow-mode "rainbow" :exit t)
+    ("t o" my/make-emacs-opaque "opaque")
+    ("t t" my/make-emacs-transparent "transparent")
     ("t w" toggle-truncate-lines "wrap long lines" :exit t))
    "Window"
    (("w o" other-window "other window(C-x o)"))

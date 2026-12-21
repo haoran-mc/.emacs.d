@@ -51,7 +51,7 @@
   :program "taplo"
   :args (list "fmt" "-"))
 
-(defun ran/format-code-dwim ()
+(defun my/format-code-dwim ()
   "Format the current buffer based on its major mode."
   (interactive)
   (cond

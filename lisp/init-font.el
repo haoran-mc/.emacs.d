@@ -54,7 +54,7 @@
 (my/font-setup)
 
 ;; larger、smaller font ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-(defun ran/larger-font ()
+(defun my/larger-font ()
   (interactive)
   (if-let ((size (--find (> it ran--font-size) my/font-size-list)))
       (progn (setq ran--font-size size)
@@ -62,7 +62,7 @@
              (message "font size: %s" ran--font-size))
     (message "using largest font")))
 
-(defun ran/smaller-font ()
+(defun my/smaller-font ()
   (interactive)
   (if-let ((size (--find (< it ran--font-size) (reverse my/font-size-list))))
       (progn (setq ran--font-size size)
