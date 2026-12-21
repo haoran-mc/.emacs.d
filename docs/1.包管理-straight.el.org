@@ -87,3 +87,17 @@
 - 如果需要代理，通常要分别处理两层：
   1. Git 的 clone/fetch
   2. Emacs 的 ~url-retrieve-synchronously~ bootstrap 请求
+
+
+-----
+1. 临时试用一个包
+
+   ⑴ 在 init-straight.el 中加入试用的包地址
+
+   ⑵ 用后删除 init-straight.el 里的地址就可以
+
+2. 新增一个包
+
+   ⑴ 在 init-straight.el 加入包声明
+
+   ⑵ 执行 M-x straight-freeze-versions 锁定版本，把 straight/versions/default.el 和配置文件一起提交
