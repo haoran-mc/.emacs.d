@@ -51,18 +51,32 @@
     (mapc #'find-file (mapcar #'expand-file-name (flatten-tree (reverse args))))))
 
 
-(setq comint-prompt-read-only t) ;; 提示符只读
+(setq comint-prompt-read-only t ;; 提示符只读
+      shell-command-completion-mode t ;; 开启命令补全模式
+      eshell-banner-message "")
 
-(setq shell-command-completion-mode t)     ;; 开启命令补全模式
-(setq eshell-banner-message "")
+(defun my/eshell-evil-keys ()
+  (setq-local evil-emacs-state-cursor 'bar)
+  (evil-local-set-key 'normal "i" #'evil-emacs-state)
+  (evil-local-set-key 'emacs [escape] #'evil-normal-state)
+  ;; 单按 C-[ 进入 Normal，保留 M-x 等 ESC 前缀键
+  (evil-local-set-key 'emacs (kbd "C-[")
+                      '(menu-item "" evil-normal-state :filter
+                                  (lambda (cmd)
+                                    (when (and (equal (this-single-command-keys) [?\e])
+                                               (sit-for evil-esc-delay))
+                                      cmd)))))
+(add-hook 'eshell-mode-hook #'my/eshell-evil-keys)
 
-(add-hook 'eshell-mode #'(bind-key "C-l" 'eshell/clear eshell-mode-map))
-(add-hook 'eshell-mode #'(eshell/alias "l" "ls -lah"))
-(add-hook 'eshell-mode #'(eshell/alias "ll" "ls -l"))
-(add-hook 'eshell-mode #'(eshell/alias "la" "ls -lAFh"))
-(add-hook 'eshell-mode #'(eshell/alias "lr" "ls -tRFh"))
-(add-hook 'eshell-mode #'(eshell/alias "gm" "go run main.go"))
-(add-hook 'eshell-mode #'(eshell/alias "pm" "python main.py"))
+(add-hook 'eshell-mode-hook
+          (lambda ()
+            (local-set-key (kbd "C-l") #'eshell/clear)
+            (dolist (alias '(("la" "ls -l $*")
+                             ("gm" "go run main.go $*")
+                             ("pm" "python main.py $*")))
+              (setf (alist-get (car alias) eshell-command-aliases-list nil nil #'equal)
+                    (cdr alias)))))
+
 (defalias 'eshell/e #'eshell/emacs)
 (defalias 'eshell/q #'eshell/exit)
 (defalias 'eshell/c #'eshell/clear)
