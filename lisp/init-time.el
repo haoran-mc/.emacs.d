@@ -19,6 +19,7 @@
 ;; along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 ;;; Commentary:
+;; 如果不在 modeline 里显示时间的话，time 配置可有可无
 
 ;;
 

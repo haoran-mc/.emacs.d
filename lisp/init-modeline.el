@@ -74,15 +74,26 @@ This function is slow, so we have to use cache."
               (cons cache-key file-name))
         file-name))))
 
-;; time...
-(setq mode-line-misc-info (cdr mode-line-misc-info))
+(defun my/evil-state-label ()
+  (when (bound-and-true-p evil-state)
+    (pcase-let ((`(,icon ,color)
+                 (pcase evil-state
+                   ('normal   '("🅝" "#56B0ED"))
+                   ('insert   '("🅘" "#FF6C6B"))
+                   ('visual   '("🅥" "#ECBE7B"))
+                   ('emacs    '("🅔" "#BD00FF"))
+                   ('motion   '("🅜" "#A7A7A7"))
+                   ('operator '("🅞" "#333333"))
+                   ('replace  '("🅡" "#56B0ED"))
+                   (_         '("🅤" "#56B0ED")))))
+      (propertize (concat icon " ") 'face `(:foreground ,color)))))
 
 (defun my/format-mode-line ()
   (let* ((bg-mode (frame-parameter nil 'background-mode))
          (arrow-color (if (eq bg-mode 'light) "red" "#FEDD38"))
          (vc-color (if (eq bg-mode 'light) "#859901" "#859901"))
          (mode-color (if (eq bg-mode 'light) "#258BD2" "#258BD2"))
-         (bottom-color (if (eq bg-mode 'light) "#D33682" "#4FB3D8"))
+         (position-color (if (eq bg-mode 'light) "#D33682" "#4FB3D8"))
          (lhs `((:eval (propertize " ❯ " 'face '(:foreground ,arrow-color)))
                 (:eval (when (fboundp 'rime-lighter) (rime-lighter)))
                 (:eval (when (bound-and-true-p meow-mode) (meow-indicator)))
@@ -96,9 +107,8 @@ This function is slow, so we have to use cache."
                 (:eval (when (> (window-width) 90)
                          (let ((vc-mode-value vc-mode))
                            (when vc-mode-value
-                             (setq vc-mode-string (propertize
-                                                   (string-trim vc-mode-value)
-                                                   'face '(:foreground ,vc-color)))))))))
+                             (setq vc-mode-string (propertize (string-trim vc-mode-value)
+                                                              'face '(:foreground ,vc-color)))))))))
          (rhs `((:eval (when (> (window-width) 120)
                          mode-line-misc-info)) ;; with blank
                 (:eval (when (and (> (window-width) 90) (stringp mode-name))
@@ -106,7 +116,11 @@ This function is slow, so we have to use cache."
                           (format "%s " (string-trim mode-name))
                           'face '(:foreground ,mode-color))))
                 (:eval (propertize "[%l:%c] " 'face 'font-lock-constant-face))
-                (:eval (propertize "%p" 'face '(:foreground ,bottom-color))))) ;; Top、Bottom
+                (:eval (propertize "%p " 'face '(:foreground ,position-color))) ;; Top, Bottom
+                ,(my/evil-state-label)
+                ,(when (and defining-kbd-macro (bound-and-true-p evil-this-macro))
+                   (propertize (format "● REC @%c" evil-this-macro)
+                               'face '(:foreground "#FF6C6B")))))
          (ww (window-width))
          (lhs-str (format-mode-line lhs))
          (rhs-str (format-mode-line rhs))
@@ -114,7 +128,7 @@ This function is slow, so we have to use cache."
     (format "%s%s%s"
             lhs-str
             (propertize " " 'display `((space :align-to (- (+ right right-fringe right-margin) (+ 1 ,rhs-w)))))
-            rhs-str)))
+            (string-replace "%" "%%" rhs-str)))) ;; header-line 会再次解析百分号
 
 
 (setq-default header-line-format '((:eval (my/format-mode-line))))
