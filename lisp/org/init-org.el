@@ -118,6 +118,14 @@
       org-use-fast-tag-selection t
       org-fast-tag-selection-single-key t)
 
+(add-hook 'org-mode-hook
+          (lambda ()
+            (setq-local time-stamp-start "^#\\+LASTMOD:[ \t]*"
+                        time-stamp-end "$"
+                        time-stamp-format " %Y-%m-%d %H:%M %a"
+                        time-stamp-line-limit 30)
+            (add-hook 'before-save-hook #'time-stamp t t)))
+
 
 (require 'org-agenda)
 (setq org-agenda-files ran--org-agenda-files

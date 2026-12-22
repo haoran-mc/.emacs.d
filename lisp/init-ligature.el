@@ -79,17 +79,6 @@ from codepoint-start."
 ;; org-mode-hook ligatures ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (defun my/customized-org-ligature-chars ()
   (let ((fancy-chars '(("lambda"           . ?λ)
-                       ("#+PROPERTY:"      . ?⚙)
-                       ("#+LATEX_CLASS:"   . ?C) ;; 🄲
-                       ("#+LATEX_HEADER:"  . ?⇥)
-                       ("#+BEAMER_HEADER:" . ?↔)
-                       ("#+CAPTION:"       . ?☰)
-                       ("#+HEADER:"        . ?›)
-                       ("#+begin_quote"    . ?»)
-                       ("#+end_quote"      . ?«)
-                       ("#+begin_export"   . ?↠)
-                       ("#+end_export"     . ?↞)
-                       ("#+RESULTS:"       . ?⚑)
                        ("#+begin_results"  . ?⋯)
                        ("#+end_results"    . 8943)
                        ("#+begin_src"      . ?ƒ)

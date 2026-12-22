@@ -38,7 +38,7 @@
                         "M-:" ;; eval-expression
                         "M-z" ;; zap-to-char like vim df?
                         "C-t" ;; transpose-chars
-                        "M-<" "M->" ;; beginning-of-buffer end-of-buffer
+                        ;; "M-<" "M->" ;; beginning-of-buffer end-of-buffer
                         ))
 
 

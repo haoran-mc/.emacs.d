@@ -1,5 +1,6 @@
 #+TITLE: `(upcase (replace-regexp-in-string "[-_]" " " (replace-regexp-in-string "^[0-9]\\{6\\}-" "" (file-name-nondirectory (file-name-sans-extension (buffer-file-name)))))))`
 #+AUTHOR: `user-full-name`
-#+DATE: `(format-time-string "%Y-%m-%d %H:%m %a")`
+#+DATE: `(format-time-string "%Y-%m-%d %H:%M %a")`
+#+LASTMOD:
 #+STARTUP: showeverything
 #+OPTIONS: author:nil toc:t ^:{} _:{}
