@@ -27,10 +27,6 @@
 ;; (require 'benchmark-init-loaddefs)
 ;; (benchmark-init/activate)
 
-;; read-process-output-max: the maximum bytes read from processs in a single chunk (default is 4kb).
-;; This is too small for the LSP protocol that uses JSON communication
-(setq read-process-output-max (* 4 1024 1024))
-
 ;; --debug-init implies `debug-on-error'.
 (setq debug-on-error init-file-debug)
 
@@ -71,7 +67,7 @@
 ;; 1. 启动时就要生效的配置，在 init.el 中直接加载
 ;; 2. 唯一调用方式为快捷键，在 init-keys.el 里定义键绑定懒加载，如 init-treemacs.el
 ;; 3. 随文件类型启用的配置，在 init-mode.el 注册文件映射或主模式钩子，如 init-org.el
-(require 'init-gc)
+(require 'init-performance)
 (require 'init-variables)
 (require 'init-font)
 (require 'init-straight) ;; straight manage packages

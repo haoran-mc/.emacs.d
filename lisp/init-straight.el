@@ -54,6 +54,7 @@
     (diff-hl :type git :host github :repo "dgutov/diff-hl")
 
     ;; file
+    (buffer-terminator :type git :host github :repo "jamescherti/buffer-terminator.el")
     (treemacs :type git :host github :repo "Alexander-Miller/treemacs")
     (dirvish :type git :host github :repo "alexluigit/dirvish")
     (diredfl :type git :host github :repo "purcell/diredfl")

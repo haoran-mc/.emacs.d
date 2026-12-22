@@ -102,6 +102,7 @@
 (setq eglot-ignored-server-capabilities '(:hoverProvider ;; 光标位置信息
                                           :documentHighlightProvider ;; 高亮当前 symbol
                                           :inlayHintProvider) ;; 显示 inlay hint 提示
+      eglot-sync-connect nil ;; 后台连接语言服务器，不阻塞编辑
       ;; 当最后一个源码 buffer 关闭时自动关闭 eglot server
       eglot-autoshutdown t
       eglot--mode-line-format nil)
