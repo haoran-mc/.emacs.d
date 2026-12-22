@@ -120,7 +120,7 @@
 
 (add-hook 'org-mode-hook
           (lambda ()
-            (setq-local time-stamp-start "^#\\+LASTMOD:[ \t]*"
+            (setq-local time-stamp-start "^#\\+LASTMOD:"
                         time-stamp-end "$"
                         time-stamp-format " %Y-%m-%d %H:%M %a"
                         time-stamp-line-limit 30)

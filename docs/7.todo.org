@@ -1,0 +1,18 @@
+#+TITLE: 7.TODO
+#+AUTHOR: Haoran Liu
+#+DATE: 2026-12-22 16:07 Tue
+#+LASTMOD: 2026-12-22 17:05 Tue
+#+STARTUP: showeverything
+#+OPTIONS: author:nil toc:t ^:{} _:{}
+
+1. Native Compilation（原生编译），提高 Emacs Lisp 的执行性能
+
+   | 文件  | 执行方式                   | 性能    |
+   |------+--------------------------+--------|
+   | .el  | 解释执行源码                | 较慢    |
+   | .elc | 编译成字节码，由虚拟机执行    | 较快    |
+   | .eln | 编译成机器码，由 CPU 直接执行 | 通常最快 |
+
+   本机 mac 不支持原生编译，没有配置。
+
+2. treesitter

@@ -1,6 +1,7 @@
 #+TITLE: Emacs 29.4 内置功能分类
 #+AUTHOR: Haoran Liu
 #+DATE: 2026-11-30
+#+LASTMOD: 2026-12-22 16:08 Tue
 #+STARTUP: showeverything
 #+OPTIONS: toc:3
 

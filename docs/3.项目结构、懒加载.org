@@ -1,5 +1,6 @@
 #+STARTUP: showeverything
 #+OPTIONS: author:nil toc:t ^:{} _:{}
+#+LASTMOD: 2026-12-22 16:08 Tue
 
 * .emacs.d 结构
 1. 同一个包引入的配置放在同一个位置；

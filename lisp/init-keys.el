@@ -35,9 +35,9 @@
                         "s-W"
                         "s-z"
                         "C-\\" "s-c" "s-x" "s-v" "C-6"
-                        "M-:" ;; eval-expression
                         "M-z" ;; zap-to-char like vim df?
                         "C-t" ;; transpose-chars
+                        ;; "M-:" ;; eval-expression
                         ;; "M-<" "M->" ;; beginning-of-buffer end-of-buffer
                         ))
 
