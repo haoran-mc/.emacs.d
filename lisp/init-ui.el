@@ -56,9 +56,7 @@
 
 
 ;; load-theme ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-(defvar my/theme (locate-user-emacs-file "straight/repos/painting-theme"))
-(add-subdirs-to-load-path my/theme)
-(add-to-list 'custom-theme-load-path my/theme)
+(add-to-list 'custom-theme-load-path (locate-user-emacs-file "theme"))
 
 (require 'doom-themes-ext-org)
 (doom-themes-org-config)
@@ -71,6 +69,7 @@
 (load-theme 'lazycat t)
 ;; (load-theme 'solarized t)
 ;; (load-theme 'modus-operandi t)
+;; (load-theme 'modus-vivendi t)
 
 ;; 当前窗口透明度 (活动区 非活动区)
 ;; (set-frame-parameter (selected-frame) 'alpha (list 90 90))

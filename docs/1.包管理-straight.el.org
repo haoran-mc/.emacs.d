@@ -101,3 +101,9 @@
    ⑴ 在 init-straight.el 加入包声明
 
    ⑵ 执行 M-x straight-freeze-versions 锁定版本，把 straight/versions/default.el 和配置文件一起提交
+
+3. 删除一个包
+
+   ⑴ 删除 init-straight.el 里的包声明和其他文件中对应的配置
+
+   ⑵ 执行 M-x straight-remove-unused-repos（不删也没影响）

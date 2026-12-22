@@ -44,7 +44,6 @@
     (consult :type git :host github :repo "minad/consult")
 
     ;; ui
-    (painting-theme :type git :host github :repo "haoran-mc/painting-theme")
     (all-the-icons :type git :host github :repo "domtronn/all-the-icons.el")
     (rainbow-mode :type git :host github :repo "emacsmirror/rainbow-mode")
     (hl-todo :type git :host github :repo "tarsius/hl-todo")
