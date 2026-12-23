@@ -48,13 +48,6 @@
   (add-to-list 'default-frame-alist '(ns-appearance . dark))          ;; 深色外观
   (add-to-list 'default-frame-alist '(ns-transparent-titlebar . nil)) ;; 透明标题栏
 
-  ;; Emoji support
-  (let ((fonts '("apple color Emoji")))
-    (cl-loop with script = (if (>= emacs-major-version 28) 'emoji 'unicode)
-             for font in fonts
-             when (member font (font-family-list))
-             return (set-fontset-font t script (font-spec :family font) nil 'prepend)))
-
   (setq mac-option-modifier 'super ;; Option 映射为 Super
         mac-command-modifier 'meta ;; Command 映射为 Meta
 

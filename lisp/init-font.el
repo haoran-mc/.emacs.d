@@ -53,6 +53,14 @@
         (set-fontset-font (frame-parameter nil 'font) charset (font-spec :family chinese-font))))))
 (my/font-setup)
 
+;; Macos Emoji support
+(when ran--os-mac
+  (let ((font "Apple Color Emoji"))
+    (when (member font (font-family-list))
+      ;; 使用 Apple Color Emoji 优先显示彩色表情，Emacs 28 及以上只对 `emoji' 生效，旧版在 `unicode' 范围内优先尝试该字体
+      (set-fontset-font t (if (>= emacs-major-version 28) 'emoji 'unicode)
+                        (font-spec :family font) nil 'prepend))))
+
 ;; larger、smaller font ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (defun my/larger-font ()
   (interactive)

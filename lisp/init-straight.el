@@ -53,7 +53,7 @@
     (with-editor :type git :host github :repo "magit/with-editor")
     (diff-hl :type git :host github :repo "dgutov/diff-hl")
 
-    ;; file
+    ;; file, buffer
     (buffer-terminator :type git :host github :repo "jamescherti/buffer-terminator.el")
     (treemacs :type git :host github :repo "Alexander-Miller/treemacs")
     (dirvish :type git :host github :repo "alexluigit/dirvish")

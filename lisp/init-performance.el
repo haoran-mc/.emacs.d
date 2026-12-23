@@ -23,7 +23,6 @@
 ;;
 
 ;;; Code:
-
 (setq read-process-output-max (* 4 1024 1024)) ;; 单次最多读取 4 MiB 子进程输出，减少大块 LSP 消息的读取次数
 (setq load-prefer-newer t)                     ;; 优先加载较新的 .el 或 .elc 文件
 

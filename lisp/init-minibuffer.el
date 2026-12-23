@@ -51,8 +51,9 @@
 ;; Persist history over Emacs restarts. Vertico sorts by history position.
 (require 'savehist)
 (savehist-mode 1)
-(setq history-length 1000)
-(setq history-delete-duplicates t)      ;; 删除 minibuffer 的重复历史
+(setq history-length 1000
+      savehist-save-minibuffer-history t
+      history-delete-duplicates t)   ;; 删除 minibuffer 的重复历史
 
 
 ;; vertico ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;

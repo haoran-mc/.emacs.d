@@ -28,7 +28,7 @@
 
 
 ;; corfu ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-(require 'corfu)
+(require 'corfu) ;; 补全
 (require 'corfu-popupinfo)
 (setq corfu-auto t        ;; enable auto completion
       corfu-auto-prefix 1 ;; minimum length of prefix for completion
@@ -36,8 +36,8 @@
       corfu-scroll-margin 0
       corfu-on-exact-match nil ;; 即使只有一个 candidate 也不自动选中
       corfu-popupinfo-delay 10)
+;; `corfu-auto-commands' 删除了默认配置里的两个删除命令：在退格键时不触发补全命令
 (setq corfu-auto-commands '("self-insert-command\\'" c-electric-colon c-electric-lt-gt c-electric-slash c-scope-operator))
-;; my-DEL-meow-delete prevent corfu-auto see `corfu-auto-commands' for more
 
 (dolist (mode-hook '(emacs-lisp-mode-hook
                      python-mode-hook
@@ -60,8 +60,8 @@
 
 (require 'corfu-history)
 (corfu-history-mode)
-;; savehist have requried in minibuffer
-(add-to-list 'savehist-additional-variables 'corfu-history)
+(add-to-list 'savehist-additional-variables 'corfu-history)            ;; savehist 记忆补全频率
+(add-to-list 'savehist-additional-variables 'extended-command-history) ;; savehist 记忆 M-x 历史命令频率
 
 
 ;; flymake ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
