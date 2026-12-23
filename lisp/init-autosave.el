@@ -24,6 +24,10 @@
 
 ;;; Code:
 
+(setq auto-save-default nil
+      make-backup-files nil
+      create-lockfiles nil)
+(setq require-final-newline nil)  ;; 不自动添加换行符到末尾, 有些情况会出现错误
 
 (require 'auto-save)
 (auto-save-enable)

@@ -23,24 +23,46 @@
 
 ;;; Code:
 
+(setq use-short-answers t) ;; (fset 'yes-or-no-p 'y-or-n-p)
+
+;; Inhibit switching out from `y-or-n-p' and `read-char-choice'
+(setq y-or-n-p-use-read-key t
+      read-char-choice-use-read-key t)
+
+(setq enable-recursive-minibuffers t) ;; minibuffer 递归调用命令
+(setq minibuffer-message-timeout 1)   ;; 显示消息超时的时间
+
+(setq shell-command-prompt-show-cwd t ;; M-!、M-& 显示工作目录
+      ;; M-x 过滤不在声明适用范围内的命令
+      ;;
+      ;; ``` elisp
+      ;; (defun foo ()
+      ;;   (interactive nil org-mode)
+      ;;   (message "foo"))
+      ;; ```
+      ;;
+      ;; M-x foo should only be available in `org-mode` or modes derived from `org-mode`.
+      read-extended-command-predicate #'command-completion-default-include-p)
 
 (setq minibuffer-eldef-shorten-default t) ;; shorten "(default ...)" to "[...]"
 
 
+;; History ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; Persist history over Emacs restarts. Vertico sorts by history position.
 (require 'savehist)
 (savehist-mode 1)
 (setq history-length 1000)
+(setq history-delete-duplicates t)      ;; 删除 minibuffer 的重复历史
 
 
-;; vertico ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; vertico ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; vertical style minibuffer
 (require 'vertico)
 (add-hook 'after-init-hook 'vertico-mode)
 (setq vertico-count 20)
 
 
-;; orderless ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; orderless ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (require 'orderless)
 (setq orderless-smart-case t
       completion-styles '(orderless basic)
@@ -49,14 +71,14 @@
       orderless-component-separator #'orderless-escapable-split-on-space)
 
 
-;; marginalia ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; marginalia ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; show description on minibuffer, like this:
 ;; lisp/      drwxr-xr-x    192  19 mis ago
 (require 'marginalia)
 (add-hook 'vertico-mode-hook 'marginalia-mode)
 
 
-;; pingyinlib ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; pinyinlib ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; support Pinyin first character match for orderless, avy etc.
 (require 'pinyinlib)
 ;; make completion support pinyin, refer to
@@ -66,7 +88,7 @@
 (add-to-list 'orderless-matching-styles 'completion--regex-pinyin)
 
 
-;; consult ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; consult ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (require 'consult)
 (require 'consult-imenu)
 (with-eval-after-load 'org (require 'consult-org))
