@@ -115,8 +115,7 @@
   (message "Emacs running in non-GUI mode"))
 
 ;; os specific
-(cond (ran--os-linux (require 'init-linux))
-      (ran--os-mac (require 'init-osx)))
+(require 'init-os)
 
 (when (file-exists-p custom-file)
   (load custom-file))
