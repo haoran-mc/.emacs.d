@@ -73,6 +73,23 @@
           (t (message "No further hunks found")))))
 
 
+;; smerge ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+(defface my/smerge-upper-marker '((t (:foreground "#553333" :background "#ffdddd" :extend t))) "上方版本标记。")
+(defface my/smerge-base-marker  '((t (:foreground "#555522" :background "#ffffcc" :extend t))) "共同祖先标记。")
+(defface my/smerge-lower-marker '((t (:foreground "#335533" :background "#ddffdd" :extend t))) "下方版本标记。")
+
+(defun my/smerge-highlight-markers ()
+  (let ((keywords `((,smerge-begin-re (0 'my/smerge-upper-marker t))
+                    (,smerge-base-re  (0 'my/smerge-base-marker t))
+                    (,smerge-lower-re (0 'my/smerge-lower-marker t))
+                    (,smerge-end-re   (0 'my/smerge-lower-marker t)))))
+    (if smerge-mode
+        (font-lock-add-keywords nil keywords 'append) ;; 让冲突标记整行覆盖语法高亮
+      (font-lock-remove-keywords nil keywords))
+    (font-lock-flush)))
+(add-hook 'smerge-mode-hook #'my/smerge-highlight-markers)
+
+
 ;; ediff ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (require 'ediff) ;; 内置的可视化 diff 工具
 ;; a    取 A 的内容覆盖 B

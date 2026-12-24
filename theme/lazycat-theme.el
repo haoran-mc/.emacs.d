@@ -62,7 +62,7 @@
        (lazycat-magenta         "#C678DD") ;; 洋红
        (lazycat-violet          "#A9A1E1") ;; 紫罗兰
        (lazycat-cyan            "#46D9FF") ;; method,symlink
-       (lazycat-gold            "#EEC900") ;; gold2 function,variable
+       (lazycat-gold            "#EEC900") ;; gold2 function,variable,isearch
        (lazycat-pink            "#ED92F8") ;; orderless-2
        ;; special handling colors
        (lazycat-blue-d          "#2257A0") ;; 皇室蓝 lazy-highlight,magit-header-line
@@ -236,6 +236,14 @@
    `(ediff-odd-diff-A     ((t (:inherit ediff-even-diff-A))))
    `(ediff-odd-diff-B     ((t (:inherit ediff-even-diff-B))))
    `(ediff-odd-diff-C     ((t (:inherit ediff-even-diff-C))))
+
+   ;; smerge  冲突区混色 20%，行内差异 35%，保留语法高亮
+   `(smerge-upper           ((t (:background ,lazycat-removed-hl-bg :extend t))))
+   `(smerge-base            ((t (:background ,(lazycat-blend lazycat-orange lazycat-background 0.2) :extend t))))
+   `(smerge-lower           ((t (:background ,(lazycat-blend lazycat-smerge-green lazycat-background 0.2) :extend t))))
+   `(smerge-markers         ((t (:foreground ,lazycat-region-fg :background ,lazycat-base5 :extend t))))
+   `(smerge-refined-removed ((t (:background ,(lazycat-blend lazycat-red lazycat-base3 0.35)))))
+   `(smerge-refined-added   ((t (:background ,(lazycat-blend lazycat-smerge-green lazycat-background 0.35)))))
 
    ;; eshell
    `(eshell-prompt        ((t (:foreground ,lazycat-highlight))))
@@ -727,10 +735,7 @@
    `(org-warning           ((t (:foreground ,lazycat-warning))))
 
    ;; org-emphasis-alist
-   `(org-bold              ((t ( :foreground "#ff4cff"
-                                 :weight normal
-                                 :underline (:color "red" :style line)
-                                 :overline nil))))
+   `(org-bold              ((t (:foreground "#FF4CFF" :weight normal :underline (:color "red" :style line) :overline nil))))
    `(org-verbatim          ((t (:foreground "yellow" :background "#595530"))))
    `(org-code              ((t (:foreground "orange"))))
 
