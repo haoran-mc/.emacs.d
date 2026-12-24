@@ -4,45 +4,28 @@
 
 ;;;###autoload
 (defun lazycat-name-to-rgb (color)
-  "Retrieves the hexidecimal string repesented the named COLOR (e.g. \"red\")
-for FRAME (defaults to the current frame)."
+  "Return the RGB components of COLOR as floats between 0 and 1."
   (cl-loop with div = (float (car (tty-color-standard-values "#ffffff")))
            for x in (tty-color-standard-values (downcase color))
            collect (/ x div)))
 
 ;;;###autoload
 (defun lazycat-blend (color1 color2 alpha)
-  "Blend two colors (hexidecimal strings) together by a coefficient ALPHA (a
-float between 0 and 1)"
-  (when (and color1 color2)
-    (cond ((or (listp color1) (listp color2))
-           (cl-loop for x in color1
-                    when (if (listp color2) (pop color2) color2)
-                    collect (lazycat-blend x it alpha)))
-
-          ((and (string-prefix-p "#" color1) (string-prefix-p "#" color2))
-           (apply (lambda (r g b) (format "#%02x%02x%02x" (* r 255) (* g 255) (* b 255)))
-                  (cl-loop for it    in (lazycat-name-to-rgb color1)
-                           for other in (lazycat-name-to-rgb color2)
-                           collect (+ (* alpha it) (* other (- 1 alpha))))))
-
-          (color1))))
+  "Blend hex colors COLOR1 and COLOR2, weighting COLOR1 by ALPHA (0 to 1)."
+  (apply #'format "#%02x%02x%02x"
+         (cl-loop for x in (lazycat-name-to-rgb color1)
+                  for y in (lazycat-name-to-rgb color2)
+                  collect (truncate (* 255 (+ (* alpha x) (* (- 1 alpha) y)))))))
 
 ;;;###autoload
 (defun lazycat-darken (color alpha)
-  "Darken a COLOR (a hexidecimal string) by a coefficient ALPHA (a float between
-0 and 1)."
-  (if (listp color)
-      (cl-loop for c in color collect (lazycat-darken c alpha))
-    (lazycat-blend color "#000000" (- 1 alpha))))
+  "Darken COLOR by ALPHA (0 to 1)."
+  (lazycat-blend color "#000000" (- 1 alpha)))
 
 ;;;###autoload
 (defun lazycat-lighten (color alpha)
-  "Brighten a COLOR (a hexidecimal string) by a coefficient ALPHA (a float
-between 0 and 1)."
-  (if (listp color)
-      (cl-loop for c in color collect (lazycat-lighten c alpha))
-    (lazycat-blend color "#FFFFFF" (- 1 alpha))))
+  "Lighten COLOR by ALPHA (0 to 1)."
+  (lazycat-blend color "#FFFFFF" (- 1 alpha)))
 
 ;;;###autoload
 (when (and (boundp 'custom-theme-load-path) load-file-name)
@@ -109,6 +92,19 @@ between 0 and 1)."
        (lazycat-diff-added      lazycat-green)
        (lazycat-diff-modified   lazycat-orange)
        (lazycat-diff-deleted    lazycat-red)
+       ;; Magit 差异背景
+       (lazycat-added-bg        (lazycat-blend lazycat-green lazycat-background 0.1))
+       (lazycat-added-hl-bg     (lazycat-blend lazycat-green lazycat-background 0.2))
+       (lazycat-base-bg         (lazycat-blend lazycat-orange lazycat-background 0.1))
+       (lazycat-removed-bg      (lazycat-blend lazycat-red lazycat-base3 0.1))
+       (lazycat-removed-hl-bg   (lazycat-blend lazycat-red lazycat-base3 0.2))
+       (lazycat-smerge-green    (lazycat-blend lazycat-green lazycat-teal 0.5)) ;; 冲突区用偏冷的绿色
+       ;; org
+       (lazycat-org-level-1     "#829CD6")
+       (lazycat-org-level-2     "#5B94AB")
+       (lazycat-org-level-3     "#7EBEBD")
+       (lazycat-org-level-4     "#677CAB")
+       (lazycat-org-level-5     "#487688")
        ;; custom categories
        (lazycat-hidden          lazycat-background))
 
@@ -164,7 +160,7 @@ between 0 and 1)."
    `(mode-line-highlight ((t (:inherit highlight :distant-foreground ,lazycat-background))))
 
    ;; header-line
-   `(header-line ((t (:inherit default :height ,(face-attribute 'default :height)))))
+   `(header-line ((t (:inherit default))))
 
    ;; 1. Line number faces must explicitly disable its text style attributes
    ;;    because nearby faces may "bleed" into the line numbers otherwise.
@@ -220,7 +216,7 @@ between 0 and 1)."
    `(dired-directory  ((t (:foreground ,lazycat-builtin))))
    `(dired-ignored    ((t (:foreground ,lazycat-comments))))
    `(dired-flagged    ((t (:foreground ,lazycat-red))))
-   `(dired-header     ((t (:foreground ,lazycat-variable))))
+   `(dired-header     ((t (:foreground ,lazycat-gold))))
    `(dired-mark       ((t (:foreground ,lazycat-orange))))
    `(dired-marked     ((t (:foreground ,lazycat-magenta :inverse-video t))))
    `(dired-perm-write ((t (:foreground ,lazycat-foreground :underline t))))
@@ -281,11 +277,8 @@ between 0 and 1)."
    `(isearch      ((t (:inherit lazy-highlight))))
    `(isearch-fail ((t (:background ,lazycat-error :foreground ,lazycat-base0))))
 
-   ;; linum totally inherit line-number
-   `(linum ((t (:inherit default
-                         :foreground ,lazycat-base5 :distant-foreground unspecified
-                         :weight normal :italic nil
-                         :underline nil :strike-through nil))))
+   ;; linum
+   `(linum ((t (:inherit line-number))))
 
    ;; message
    `(message-header-name    ((t (:foreground ,lazycat-green))))
@@ -411,8 +404,8 @@ between 0 and 1)."
    `(flymake-warning ((t (:underline (:style wave :color ,lazycat-orange)))))
 
    ;; flyspell
-   `(flyspell-incorrect ((t (:underline (:style wave :color ,lazycat-error) :inherit 'unspecified))))
-   `(flyspell-duplicate ((t (:underline (:style wave :color ,lazycat-warning) :inherit 'unspecified))))
+   `(flyspell-incorrect ((t (:underline (:style wave :color ,lazycat-error)))))
+   `(flyspell-duplicate ((t (:underline (:style wave :color ,lazycat-warning)))))
 
    ;; helpful
    `(helpful-heading ((t (:weight bold :height 1.2))))
@@ -477,9 +470,9 @@ between 0 and 1)."
    `(magit-cherry-equivalent ((t (:foreground ,lazycat-violet))))
    `(magit-cherry-unmatched  ((t (:foreground ,lazycat-cyan))))
 
-   `(magit-diff-added                  ((t (:foreground ,(lazycat-darken lazycat-green 0.2) :background ,(lazycat-blend lazycat-green lazycat-background 0.1) :extend t))))
-   `(magit-diff-added-highlight        ((t (:foreground ,lazycat-green :background ,(lazycat-blend lazycat-green lazycat-background 0.2) :extend t))))
-   `(magit-diff-base                   ((t (:foreground ,(lazycat-darken lazycat-orange 0.2) :background ,(lazycat-blend lazycat-orange lazycat-background 0.1) :extend t))))
+   `(magit-diff-added                  ((t (:foreground ,(lazycat-darken lazycat-green 0.2) :background ,lazycat-added-bg :extend t))))
+   `(magit-diff-added-highlight        ((t (:foreground ,lazycat-green :background ,lazycat-added-hl-bg :extend t))))
+   `(magit-diff-base                   ((t (:foreground ,(lazycat-darken lazycat-orange 0.2) :background ,lazycat-base-bg :extend t))))
    `(magit-diff-base-highlight         ((t (:foreground ,lazycat-orange :background ,(lazycat-blend lazycat-orange lazycat-background 0.2) :extend t))))
    `(magit-diff-context                ((t (:foreground ,(lazycat-darken lazycat-foreground 0.4) :background ,lazycat-background :extend t))))
    `(magit-diff-context-highlight      ((t (:foreground ,lazycat-foreground :background ,lazycat-background-alt :extend t))))
@@ -487,8 +480,8 @@ between 0 and 1)."
    `(magit-diff-file-heading-selection ((t (:foreground ,lazycat-magenta :background ,lazycat-blue-d :extend t))))
    `(magit-diff-hunk-heading           ((t (:foreground ,lazycat-background :background ,(lazycat-blend lazycat-violet lazycat-background 0.3) :extend t))))
    `(magit-diff-hunk-heading-highlight ((t (:foreground ,lazycat-background :background ,lazycat-violet :extend t))))
-   `(magit-diff-removed                ((t (:foreground ,(lazycat-darken lazycat-red 0.2) :background ,(lazycat-blend lazycat-red lazycat-base3 0.1) :extend t))))
-   `(magit-diff-removed-highlight      ((t (:foreground ,lazycat-red :background ,(lazycat-blend lazycat-red lazycat-base3 0.2) :extend t))))
+   `(magit-diff-removed                ((t (:foreground ,(lazycat-darken lazycat-red 0.2) :background ,lazycat-removed-bg :extend t))))
+   `(magit-diff-removed-highlight      ((t (:foreground ,lazycat-red :background ,lazycat-removed-hl-bg :extend t))))
    `(magit-diff-lines-heading          ((t (:foreground ,lazycat-yellow :background ,lazycat-red :extend t))))
    `(magit-diffstat-added              ((t (:foreground ,lazycat-green))))
    `(magit-diffstat-removed            ((t (:foreground ,lazycat-red))))
@@ -694,11 +687,11 @@ between 0 and 1)."
    ;; org-mode
    `(org-document-title ((t (:foreground ,lazycat-builtin :height 1.0 :weight normal))))
    `(org-document-info  ((t (:foreground ,lazycat-builtin))))
-   `(org-level-1 ((t (:height 1.0 :weight normal))))
-   `(org-level-2 ((t (:height 1.0 :weight normal))))
-   `(org-level-3 ((t (:height 1.0 :weight normal))))
-   `(org-level-4 ((t (:height 1.0 :weight normal))))
-   `(org-level-5 ((t (:height 1.0 :weight normal))))
+   `(org-level-1 ((t (:height 1.0 :weight normal :foreground ,lazycat-org-level-1))))
+   `(org-level-2 ((t (:height 1.0 :weight normal :foreground ,lazycat-org-level-2))))
+   `(org-level-3 ((t (:height 1.0 :weight normal :foreground ,lazycat-org-level-3))))
+   `(org-level-4 ((t (:height 1.0 :weight normal :foreground ,lazycat-org-level-4))))
+   `(org-level-5 ((t (:height 1.0 :weight normal :foreground ,lazycat-org-level-5))))
    `(org-level-6 ((t (:height 1.0 :weight normal))))
    `(org-level-7 ((t (:height 1.0 :weight normal))))
    `(org-level-8 ((t (:height 1.0 :weight normal))))
@@ -773,7 +766,6 @@ between 0 and 1)."
    `(web-mode-html-attr-name-face   ((t (:foreground ,lazycat-type))))
    `(web-mode-html-entity-face      ((t (:foreground ,lazycat-cyan :inherit italic))))
    `(web-mode-block-control-face    ((t (:foreground ,lazycat-orange))))
-   `(web-mode-html-tag-bracket-face ((t (:foreground ,lazycat-operator))))
 
    ;; woman
    `(woman-bold   ((t (:inherit Man-overstrike))))
