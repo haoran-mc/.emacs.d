@@ -59,21 +59,16 @@
    ((eq major-mode 'web-mode)
     (web-mode-buffer-indent))
 
-   ((or (eq major-mode 'js-mode)
-        (eq major-mode 'typescript-mode)
-        (eq major-mode 'css-mode))
+   ((memq major-mode '(js-mode typescript-mode css-mode))
     (require 'prettier-js) ;; npm install -g prettier
     (prettier-js))
 
    ;;=================
-   ((or (eq major-mode 'emacs-lisp-mode)
-        (eq major-mode 'org-mode)
-        (eq major-mode 'nxml-mode))
+   ((memq major-mode '(emacs-lisp-mode org-mode nxml-mode))
     (my/indent-buffer))
 
    ;; c/c++
-   ((or (eq major-mode 'c++-mode)
-        (eq major-mode 'c-mode))
+   ((memq major-mode '(c++-mode c-mode))
     (require 'clang-format) ;; brew install clang-format
     (clang-format-buffer))
 

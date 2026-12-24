@@ -43,9 +43,8 @@
 
 
 ;; here is C-? ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; init-funs has be required by init.el
-(lazy-load-set-keys '(("C-<return>" . consult-bookmark)
-                      ("C-<tab>" . spacemacs/alternate-buffer)))
+(lazy-load-global-keys '(("C-<return>" . consult-bookmark)) "consult")
+(lazy-load-set-keys '(("C-<tab>" . spacemacs/alternate-buffer))) ;; init-funs has be required by init.el
 (lazy-load-global-keys '(("C-<backspace>" . crux-kill-line-backwards)) "crux")
 
 (lazy-load-global-keys '(("C-," . goto-last-change)) "goto-last-change")
@@ -66,28 +65,32 @@
   (define-key evil-motion-state-map (kbd "C-w m") 'toggle-one-window))
 
 (lazy-load-global-keys '(("C-\\ |" . split-window-horizontally-instead)
-                         ("C-\\ _" . split-window-vertically-instead))
-                       "func-window")
+                         ("C-\\ _" . split-window-vertically-instead)) "func-window")
 
 
 ;; here is M-? ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; M-? -> cursor move and mark
 (lazy-load-set-keys '(("M-/" . comment-dwim))) ;; dabbrev-expand
 
-(lazy-load-global-keys '(("M-<backspace>" . delete-block-backward))
-                       "delete-block")
+(lazy-load-global-keys '(("M-<backspace>" . delete-block-backward)) "delete-block")
 
 (lazy-load-global-keys '(("M-0" . treemacs-select-window)) "init-treemacs")
+
+;; M-g goto
+(defhydra hydra-goto (:body-pre (require 'consult) :color blue)
+  "goto"
+  ("g" consult-goto-line "line")
+  ("i" my/imenu-dwim "imenu"))
+(lazy-load-set-keys '(("M-g" . hydra-goto/body)))
 
 (lazy-load-set-keys '(("M-l" . my/downcase-word) ;; downcase-word
                       ("M-u" . my/upcase-word))) ;; upcase-word
 
 (lazy-load-global-keys '(("M-s" . symbol-overlay-put)) "init-symbol-overlay") ;; tab-to-tab-stop
-(lazy-load-set-keys '(("M-y" . consult-yank-pop))) ;; yank-pop
+(lazy-load-global-keys '(("M-y" . consult-yank-pop)) "consult") ;; yank-pop
 
 (lazy-load-global-keys '(("M-H" . my/scroll-right-half-page)
-                         ("M-L" . my/scroll-left-half-page))
-                       "func-cursor")
+                         ("M-L" . my/scroll-left-half-page)) "func-cursor")
 
 ;; here is s-? ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; s-? -> text operation
@@ -110,8 +113,7 @@
 ;; a for alone apps
 (lazy-load-global-keys '(("C-c a a" . org-agenda)
                          ("C-c x" . org-capture)
-                         ("C-c d" . my/org-agenda-T))
-                       "init-org")
+                         ("C-c d" . my/org-agenda-T)) "init-org")
 
 (lazy-load-global-keys '(("C-c a f" . fanyi-dwim2)) "fanyi")
 
@@ -123,7 +125,7 @@
                       ("C-c b d" . bookmark-delete)
                       ("C-c b s" . bookmark-save)))
 (lazy-load-set-keys '(("C-c b x" . my/create-scratch-buffer)))
-(lazy-load-set-keys '(("C-c b b" . consult-buffer)))
+(lazy-load-global-keys '(("C-c b b" . consult-buffer)) "consult")
 
 ;; c for code
 
@@ -135,46 +137,39 @@
 (lazy-load-set-keys '(("C-c f x" . find-file)))
 
 (lazy-load-global-keys '(("C-c f R" . my/rename-current-file)
-                         ("C-c f D" . my/delete-current-file))
-                       "func-file")
+                         ("C-c f D" . my/delete-current-file)) "func-file")
 
-(lazy-load-set-keys '(("C-c f f" . consult-fd)
-                      ("C-c f g" . consult-ripgrep)
-                      ("C-c f m" . consult-mark)
-                      ("C-c f r" . consult-recent-file)))
+(lazy-load-global-keys '(("C-c f e" . consult-flymake)
+                         ("C-c f f" . consult-fd)
+                         ("C-c f g" . consult-ripgrep)
+                         ("C-c f m" . consult-mark)
+                         ("C-c f r" . consult-recent-file)) "consult")
 
-(lazy-load-global-keys '(("C-c f t" . my/treemacs-add-current-project-workspace-exclusively))
-                       "init-treemacs")
+(lazy-load-global-keys '(("C-c f t" . my/treemacs-add-current-project-workspace-exclusively)) "init-treemacs")
 
 ;; g for git
-(pretty-hydra-define hydra-git (:title (format "%s Git Commands"
-                                               (all-the-icons-alltheicon "git"))
+(pretty-hydra-define hydra-git (:title (format "%s Git Commands" (all-the-icons-alltheicon "git"))
                                        :body-pre (require 'magit)
                                        :color blue :quit-key ("q" "C-g"))
-  ("dispatch"
-   (("m" magit-dispatch "magit menu" :exit t)
-    ("f" magit-file-dispatch "file" :exit t))
-   "当前文件"
-   (("b" magit-blame-addition "blame" :exit t)
-    ("e" (magit-ediff-show-working-tree
-          (or (and buffer-file-name (magit-file-relative-name nil t))
-              (user-error "当前缓冲区没有 Git 跟踪的文件"))) "ediff" :exit t)
-    ("l" magit-log-buffer-file "log" :exit t))))
+  ("Menu" (("m" magit-dispatch "magit menu" :exit t)
+           ("f" magit-file-dispatch "file" :exit t))
+   "CurFile" (("b" magit-blame-addition "blame" :exit t)
+              ("e" (magit-ediff-show-working-tree
+                    (or (and buffer-file-name (magit-file-relative-name nil t))
+                        (user-error "当前缓冲区没有 Git 跟踪的文件"))) "ediff" :exit t)
+              ("l" magit-log-buffer-file "log" :exit t))))
 (lazy-load-set-keys '(("C-c g" . hydra-git/body)))
 
 ;; h for highlight
-(pretty-hydra-define hydra-highlight-hunk (:body-pre (require 'hi-lock)
-                                                     :color blue :quit-key ("q" "C-g"))
-  ("Highlight"
-   (("l" highlight-phrase "phrase" :exit t)
-    ("r" highlight-regexp "regexp" :exit t)
-    ("u" unhighlight-regexp "unregexp" :exit t))
-   "Hunk"
-   (("h" my/diff-hl-find-hunk "find hunk")
-    ("n" diff-hl-next-hunk "next hunk")
-    ("p" diff-hl-previous-hunk "prev hunk")
-    ("s" diff-hl-stage-current-hunk "stage hunk")
-    ("d" diff-hl-diff-goto-hunk "diff hunk"))))
+(pretty-hydra-define hydra-highlight-hunk (:body-pre (require 'hi-lock) :color blue)
+  ("Highlight" (("l" highlight-phrase "phrase" :exit t)
+                ("r" highlight-regexp "regexp" :exit t)
+                ("u" unhighlight-regexp "unregexp" :exit t))
+   "Hunk" (("h" my/diff-hl-find-hunk "find hunk")
+           ("n" diff-hl-next-hunk "next hunk")
+           ("p" diff-hl-previous-hunk "prev hunk")
+           ("s" diff-hl-stage-current-hunk "stage hunk")
+           ("d" diff-hl-diff-goto-hunk "diff hunk"))))
 (lazy-load-set-keys '(("C-c h" . hydra-highlight-hunk/body)))
 
 ;; i for insert
@@ -183,8 +178,7 @@
 (lazy-load-set-keys '(("C-c i" . hydra-insert/body)))
 
 (lazy-load-global-keys '(("C-c j" . avy-goto-line-below)
-                         ("C-c k" . avy-goto-line-above))
-                       "init-avy")
+                         ("C-c k" . avy-goto-line-above)) "init-avy")
 
 (lazy-load-global-keys '(("C-c K" . symbol-overlay-remove-all)) "init-symbol-overlay")
 
@@ -206,15 +200,13 @@
 ;; r C-c r instead C-x r as inaccessible
 
 ;; s for switch
-(lazy-load-global-keys '(("C-c s" . my/tab-bar-switch-to-tab))
-                       "init-tab-bar")
+(lazy-load-global-keys '(("C-c s" . my/tab-bar-switch-to-tab)) "init-tab-bar")
 
 ;; t for tab
 (lazy-load-global-keys '(("C-c t c" . tab-bar-close-tab)
                          ("C-c t r" . tab-bar-rename-tab)
                          ("C-c t h" . tab-bar-move-tab-backward)
-                         ("C-c t l" . tab-bar-move-tab))
-                       "init-tab-bar")
+                         ("C-c t l" . tab-bar-move-tab)) "init-tab-bar")
 
 ;; u for user
 (lazy-load-set-keys '(("C-c u f" . my/unfill-paragraph)
@@ -222,9 +214,9 @@
                       ("C-c u l" . my/copy-file-path-and-line-number)))
 
 ;; y for yasnippet
-(lazy-load-set-keys '(("C-c y C-s" . yas-insert-snippet)
-                      ("C-c y C-n" . yas-new-snippet)
-                      ("C-c y C-v" . yas-visit-snippet-file)))
+(lazy-load-global-keys '(("C-c y C-s" . yas-insert-snippet)
+                         ("C-c y C-n" . yas-new-snippet)
+                         ("C-c y C-v" . yas-visit-snippet-file)) "yasnippet")
 
 ;; z for folding unify with vim
 (defhydra hydra-yafolding (:body-pre (require 'yafolding) :color blue)

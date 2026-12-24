@@ -65,6 +65,12 @@
 
 ;; orderless ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (require 'orderless)
+;; token !test 包含 token，排除 test
+;; ,pff        按单词首字母匹配 project-find-file
+;; ~abc        模糊匹配 a.*b.*c
+;; =foo.bar    字面量匹配，取消正则含义
+;; ^init       前缀匹配
+;; &go         匹配 Marginalia 显示在候选项右侧的附加信息
 (setq orderless-smart-case t
       completion-styles '(orderless basic)
       completion-category-defaults nil ;; use orderless only
@@ -94,25 +100,31 @@
 (require 'consult-imenu)
 (with-eval-after-load 'org (require 'consult-org))
 
-(define-key prog-mode-map (kbd "C-c C-j") 'consult-outline) ;; make sense?
-(with-eval-after-load 'go-mode
-  (define-key go-mode-map (kbd "C-c C-j") 'consult-imenu))
+(setq xref-show-xrefs-function #'consult-xref
+      xref-show-definitions-function #'consult-xref)
 
-(with-eval-after-load 'org
-  (define-key org-mode-map [remap org-goto] 'consult-org-heading))
+(defun my/imenu-dwim ()
+  "Jump to an Org heading or an Imenu entry in the current buffer.
+consult-imenu, consult-org-heading, consult-outline"
+  (interactive)
+  (if (derived-mode-p 'org-mode)
+      (consult-org-heading)
+    (consult-imenu))) ;; Go 函数、类型，Markdown 标题等
 
-;; 不预览
-(consult-customize consult-git-grep consult-grep consult-bookmark consult-recent-file consult-buffer :sort nil :preview-key nil)
+(consult-customize consult-git-grep
+                   consult-grep
+                   consult-bookmark
+                   consult-recent-file
+                   consult-buffer :sort nil :preview-key nil) ;; 不预览
 
-;; 根据 file history 排序
-(consult-customize consult-fd :sort t :history 'consult--find-history) ;; remember recent find
+(consult-customize consult-fd :sort t :history 'consult--find-history) ;; 根据 file history 排序
 
 (setq consult-fontify-preserve nil      ;; 不保留文本高亮
       consult-async-min-input 2         ;; 两个字符开始搜索
-      ;; 异步搜索和输入处理相关参数，我的macos性能足够实时处理，所以设置了足够小的时间间隔0.01，性能不够的机器调大间隔，给出推荐参数0.07
-      consult-async-input-debounce 0.01 ;; 去抖动时间，判定用户的输入结束，然后发送给搜索软件rg。认为0.07秒已经小于用户的连续输入间隔，所以是实时搜索。性能不够时考虑增大此值，减慢发送
-      consult-async-input-throttle 0.01 ;; 输入节流时间，搜索软件rg处理间隔，和抖动时间相同，所以实时搜索。搜索软件性能不够时增大此值，减慢查询
-      consult-async-refresh-delay 0.01  ;; vertico列表的刷新时间间隔，这里设置的值比throttle小，所以每当throttle返回结果就刷新，vertico性能不够时增大此值，减慢刷新
+      ;; 异步搜索和输入处理相关参数，我的 macos 性能足够实时处理，所以设置了足够小的时间间隔 0.01，性能不够的机器调大间隔，推荐参数 0.07
+      consult-async-input-debounce 0.01 ;; 去抖动时间，判定用户的输入结束，然后发送给搜索软件 rg。性能不够时考虑增大此值减慢发送
+      consult-async-input-throttle 0.01 ;; 输入节流时间，搜索软件 rg 处理间隔，和抖动时间相同，所以是实时搜索。性能不够时增大此值减慢查询
+      consult-async-refresh-delay 0.01  ;; vertico 列表刷新间隔，设置和 throttle 一样保证 throttle 返回结果就刷新，性能不够时增大此值减慢刷新
       consult-ripgrep-args (concat "rg --ignore-file=" (expand-file-name "~/.emacs.d/.rgignore")
                                    " --hidden"
                                    " --null"
