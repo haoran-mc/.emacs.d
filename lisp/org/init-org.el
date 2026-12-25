@@ -23,6 +23,7 @@
 
 ;;; Require:
 (require 'org)
+(require 'org-id)
 (require 'org-tempo) ;; <s
 (require 'func-org)
 (require 'init-variables)
@@ -30,24 +31,34 @@
 ;;; Code:
 (setq org-directory ran--org-directory
       org-default-notes-file (expand-file-name "notes.org" org-directory)
-      org-use-property-inheritance t ;; 子标题会继承父标题的属性
       org-list-allow-alphabetical t ;; 允许使用字母作为有序列表
       org-list-demote-modify-bullet '(("+" . "-") ("-" . "+") ;; 有序列表的缩进结构
                                       ("1)" . "1.") ("1." . "a."))
-      org-return-follows-link nil ;; 需要提前进入插入模式，没有自定义的 RET 方便
       ;; (org-special-ctrl-a/e t) ;; 插入模式下的快捷键、跳到行首、行尾
       ;; (org-special-ctrl-k t) ;; 插入模式下的快捷键，删除到行尾
-      org-catch-invisible-edits 'smart ;; 对不可见编辑进行捕获的策略为 smart
-      org-use-sub-superscripts '{} ;; 启用 Org Mode 的上下标功能
-      org-link-frame-setup '((vm . vm-visit-folder) ;; 全屏打开链接
+
+      org-catch-invisible-edits 'smart     ;; 对不可见编辑进行捕获的策略为 smart
+      org-use-sub-superscripts '{}         ;; 启用 Org Mode 的上下标功能
+      org-startup-folded 'showall          ;; 打开文件时，除了代码块都显示
+      org-hide-block-startup t             ;; 打开文件时，初始状态隐藏代码块
+      org-imenu-depth 6
+
+      ;; heading
+      org-insert-heading-respect-content t ;; 在当前子树之后插入新标题
+      org-use-property-inheritance t       ;; 子标题会继承父标题的属性
+      org-M-RET-may-split-line '((header-line . nil)) ;; M-RET 不分割标题
+
+      ;; link
+      org-return-follows-link nil          ;; 使用 M-. 进入 link
+      org-link-file-path-type 'relative    ;; 文件链接使用相对路径
+      org-id-link-to-org-use-id t          ;; 存储标题链接时自动创建 ID
+      org-id-locations-file ran--org-id-locations-file
+      org-id-locations-file-relative t     ;; 相对于索引文件保存笔记路径
+      org-link-frame-setup '((vm . vm-visit-folder)   ;; 全屏打开链接
                              (vm-imap . vm-visit-imap-folder)
                              (gnus . gnus)
                              (file . find-file)
                              (wl . wl-frame))
-      org-M-RET-may-split-line '((header-line . nil)) ;; M-RET 不分割标题
-      org-startup-folded 'showall ;; 打开文件时，除了代码块都显示
-      org-hide-block-startup t ;; 打开文件时，初始状态隐藏代码块
-      org-imenu-depth 6
       org-file-apps '(("\\.png\\'"     . default)
                       (auto-mode       . emacs)
                       (directory       . emacs)
@@ -60,60 +71,59 @@
                       ("\\.svg\\'"     . default)
                       ("\\.pptx\\'"    . default)
                       ("\\.docx\\'"    . default))
+
       ;; log: set Local Variables in site-learn.
-      ;; will generate safe-local-variable-values in custom.el
-      org-log-into-drawer nil ;; 将日志放在一个抽屉里 :LOGBOOK:
-      org-log-done nil ;; 完成任务时自动记录时间
-      org-log-note-headings nil ;; 清空注释标题格式
+      org-log-into-drawer nil              ;; 将日志放在一个抽屉里 :LOGBOOK:
+      org-log-done nil                     ;; 完成任务时自动记录时间
+      org-log-note-headings nil            ;; 清空注释标题格式
+
       ;; beautify
-      org-startup-indented t ;; 标题的子级会相对于父级标题进行缩进，层次结构的视觉效果
-      org-ellipsis " ⤵ " ;; 设置在折叠文本或被截断的文本中显示省略号的样式 ▼
-      org-emphasis-alist `(("*" org-bold) ;; 在主题中声明、定义
+      org-startup-indented t               ;; 标题的子级会相对于父级标题进行缩进，层次结构的视觉效果
+      org-ellipsis " ⤵ "                   ;; 设置在折叠文本或被截断的文本中显示省略号的样式 ▼
+      org-emphasis-alist `(("*" org-bold)  ;; 在主题中声明、定义
                            ("=" org-verbatim)
                            ("~" org-code)
                            ("/" (:slant italic))
                            ("_" (:underline t))
                            ("+" (:strike-through t)))
-      org-goto-interface 'outline-path-completion ;; org-goto 命令的界面样式
-      org-fontify-todo-headline nil ;; TODO 标签美化
-      org-fontify-done-headline nil ;; DONE 标签美化
+      org-goto-interface 'outline-path-completion     ;; org-goto 命令的界面样式
+      org-fontify-todo-headline nil        ;; TODO 标签美化
+      org-fontify-done-headline nil        ;; DONE 标签美化
+      org-columns-default-format           ;; 使用 org-columns 在表格视图查看任务
+      "%25ITEM %TODO %SCHEDULED %DEADLINE %3PRIORITY %TAGS %CLOCKSUM %EFFORT{:}"
+
       ;; priority
-      org-priority-highest ?A ;; 最高优先级是字母 A
-      org-priority-lowest ?E ;; 最低优先级是字母 E
+      org-priority-highest ?A              ;; 最高优先级是字母 A
+      org-priority-lowest ?E               ;; 最低优先级是字母 E
       org-priority-faces '((?A . 'all-the-icons-red)
                            (?B . 'all-the-icons-orange)
                            (?C . 'all-the-icons-yellow)
                            (?D . 'all-the-icons-green)
                            (?E . 'all-the-icons-blue))
       ;; image
-      org-image-actual-width '(565) ;; 统一图片的宽度
-      org-startup-with-inline-images nil ;; 打开文件时不展开内联图片，C-c C-x C-v
+      org-image-actual-width '(565)        ;; 统一图片的宽度
+      org-startup-with-inline-images nil   ;; 打开文件时不展开内联图片，C-c C-x C-v
+
       ;; archive 因为 org-archive-location 会将子树的最高 level 设成 top level，所以尽量只 archive top level，保证 level 顺序
       org-archive-location "%s_archive::"
+
       ;; latex
+      org-pretty-entities t ;; 将 \alpha 等显示为对应符号
+      org-highlight-latex-and-related '(latex)       ;; 高亮 LaTeX 公式
       org-preview-latex-default-process 'imagemagick ;; C-c C-x C-l org-latex-preview 使用 imagemagick 作为预览公式图像的工具
-      ;; todo
-      org-todo-keywords ;; not use for todo instead of agenda
-      '((sequence "TODO(t)"   ;; 优先处理
-                  "HOLD(h!)"  ;; 做到一半，暂存后面再做，事项部分比较简单，剩余的没有能力继续完成
-                  "|"
-                  "DONE(d!)"     ;; 完成
-                  "CANCEL(c@/!)" ;; 删除
-                  ))
-      ;; foreground should to be consistent with hl-todo
-      org-todo-keyword-faces '(("TODO"    :foreground "#FF0000" :weight normal)
+
+      ;; todo HOLD(做到一半暂存后面再做，剩余的没有能力继续完成) CANCEL(不做了删除)
+      org-todo-keywords '((sequence "TODO(t)" "HOLD(h!)" "|" "DONE(d!)" "CANCEL(c@/!)"))
+      org-use-fast-todo-selection 'expert            ;; 快速选择代办状态，输入 "C" 来选择 "CANCEL"
+      org-todo-keyword-faces '(("TODO"    :foreground "#FF0000" :weight normal) ;; 和 hl-todo 保持一致
                                ("DONE"    :foreground "#5B6268" :weight normal)
                                ("CANCEL"  :foreground "#5B6268" :weight normal)
                                ("HOLD"    :foreground "#D0BF8F" :weight normal))
-      ;; 真实的 tag 太多了，无法维护，尽量不使用
-      org-tag-alist '(("@生活" . ?l)
-                      ("@课程" . ?k)
-                      ("@书籍" . ?b)
-                      ("@某项技术" . ?j))
-      org-columns-default-format ;; 使用 org-columns 在表格视图查看任务
-      "%25ITEM %TODO %SCHEDULED %DEADLINE %3PRIORITY %TAGS %CLOCKSUM %EFFORT{:}"
-      org-use-fast-todo-selection 'expert ;; 快速选择代办状态，输入 "C" 来选择 "CANCEL"
+
       ;; tags, e.g. #+TAGS: keyword in your file
+      org-tag-alist '(("@生活" . ?l) ("@课程" . ?k) ("@书籍" . ?b) ("@某项技术" . ?j)) ;; 真实的 tag 太多无法维护，尽量不使用
+      org-tags-column 0                    ;; 标签紧跟标题
+      org-auto-align-tags nil              ;; 不自动对齐标签
       org-use-tag-inheritance nil
       org-use-fast-tag-selection t
       org-fast-tag-selection-single-key t)
@@ -136,12 +146,12 @@
       org-agenda-current-time-string
       "⭠ now ─────────────────────────────────────────────────"
       org-agenda-use-tag-inheritance nil
-      org-agenda-span 'week ;; 将 agenda 的默认时间跨度设置为「一周」
-      org-agenda-start-on-weekday 1 ;; 起始日期设为周一
-      org-agenda-log-mode-items '(clock) ;; 仅在日程条目中显示 "clock" 类型的日志
-      org-agenda-include-all-todo t ;; 将所有的待办事项包括在 agenda 中
-      org-agenda-time-leading-zero t ;; 在时间格式中使用前导零，例如 "09:30" 而不是 "9:30"
-      calendar-holidays nil ;; 禁用日历的假日显示，不在 agenda 中显示日历的假日
+      org-agenda-span 'week                ;; 将 agenda 的默认时间跨度设置为「一周」
+      org-agenda-start-on-weekday 1        ;; 起始日期设为周一
+      org-agenda-log-mode-items '(clock)   ;; 仅在日程条目中显示 "clock" 类型的日志
+      org-agenda-include-all-todo t        ;; 将所有的待办事项包括在 agenda 中
+      org-agenda-time-leading-zero t       ;; 在时间格式中使用前导零，例如 "09:30" 而不是 "9:30"
+      calendar-holidays nil                ;; 禁用日历的假日显示，不在 agenda 中显示日历的假日
       org-agenda-columns-add-appointments-to-effort-sum t ;; 将 appointments 的时间包括在任务的工作量总和中
       org-agenda-restore-windows-after-quit t ;; 退出 agenda 视图后恢复到之前的窗口布局
       org-agenda-window-setup 'current-window ;; agenda 视图在当前窗口打开

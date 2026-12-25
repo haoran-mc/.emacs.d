@@ -27,7 +27,8 @@
 (defvar ran--os-linux (eq system-type 'gnu/linux))
 (defvar ran--os-mac (eq system-type 'darwin))
 
-(defvar ran--bookmark-file "~/haoran/note/org/bookmark-default.el")
+(defvar ran--bookmark-file "~/haoran/note/org/.emacs/bookmark-default.el")
+(defvar ran--org-id-locations-file "~/haoran/note/org/.emacs/id-locations.el")
 (defvar ran--org-directory "~/haoran/note/org/sync-notes")
 (defvar ran--org-agenda-files (list "~/haoran/note/org/sync-notes/org-task"
                                     "~/haoran/note/org/work-agenda/work-todo.org"))
