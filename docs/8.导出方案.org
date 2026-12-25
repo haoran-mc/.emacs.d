@@ -1,0 +1,225 @@
+#+TITLE: 8.导出方案
+#+AUTHOR: Haoran Liu
+#+DATE: 2026-12-25 12:49 Fri
+#+LASTMOD: 2026-12-25 12:52 Fri
+#+STARTUP: showeverything
+#+OPTIONS: author:nil toc:t ^:{} _:{}
+
+* TODO 一、完善 Org → HTML → PDF 导出
+平时写技术笔记，按 C-c e p 在浏览器里预览，需要 PDF 时再按 Cmd + P 另存。先把同一份 HTML 在纸上的排版做好，操作习惯保持不变。客户需要可编辑的 Word 文档时，继续走 Pandoc 导出 DOCX。
+
+#+begin_example
+                        Org
+                         │
+             ┌───────────┴───────────┐
+             │                       │
+          ox-html                  Pandoc
+             │                       │
+            HTML                    DOCX
+             │
+      ┌──────┴──────┐
+      │             │
+  屏幕样式      打印样式
+   org.css      print.css
+      │             │
+  浏览器预览       PDF
+#+end_example
+
+先做打印样式。等几篇真实文档打印出来都满意了，再看有没有必要把另存 PDF 这几步也省掉。封面、横版等需求等实际用到再做。
+
+** ㈠ 现有的预览流程
+#+begin_example
+  当前 Org 文件
+      │
+      ├── Pandoc → DOCX
+      │
+      └── C-c e p → my/org-preview-in-browser → 保存并导出 HTML
+                         │
+                         ├── Site → 发布到博客仓库
+                         ├── Wiki → 在原文档旁生成 HTML，复用原图
+                         └── 普通笔记 → 导出到公共预览目录，复制 images
+                                        ↓
+                         simple-httpd → 127.0.0.1:9517
+                                        ↓
+                         浏览器 → 屏幕阅读 / Cmd + P 打印
+#+end_example
+
+- [[file:../lisp/org/init-org.el][init-org.el]] 绑定 C-c e p。保留这个入口，预览时不用生成 PDF。
+- [[file:../lisp/org/init-ox.el][init-ox.el]] 设置 HTML 文件头、代码高亮、目录和 MathJax。三种预览共用 css/org.css 和 js/main.js。
+- [[file:../lisp/org/init-site.el][init-site.el]] 根据文件位置选择导出目录，启动本地 HTTP 服务，打开浏览器。Site 还有保存后自动发布的逻辑。
+- [[file:../lisp/init-variables.el][init-variables.el]] 维护目录变量。普通笔记的预览目录是 ~/haoran/note/org/export/org-preview/ 。
+
+#+begin_quote
+2026-12-25 检查时，普通笔记的 css 和 js 软链接指向 Mac 上的博客仓库，Wiki 下的两个软链接还指向 /home/haoran/ 。测试 Wiki 前单独处理路径问题。遇到页面没有样式时，先在浏览器检查 CSS、JS、图片的请求地址，尤其注意子目录里的 HTML 如何解析相对路径。
+#+end_quote
+
+** ㈡ 第一阶段，浏览器打印样式
+在 ~/haoran/gr/haoran-mc.github.io/css/ 下新增 print.css。先改 CSS，不改 Emacs 导出函数，不加浏览器插件。屏幕看原来的网页，进入打印预览时切换到纸张排版。
+
+*** ⑴ 样式入口
+[[file:~/haoran/gr/haoran-mc.github.io/css/org.css][org.css]] 开头已经引入 font.css、code.css、classes.css、button.css、pages.css 和 timeline.css。可以在最后一条 @import 后面加下面这行，必须放在普通样式规则之前。
+
+#+begin_src css
+  @import "./print.css" print;
+#+end_src
+
+注意加载顺序。org.css 自己的正文规则仍然排在 print.css 后面，同优先级会覆盖前面的打印规则。先在打印模式下查看最终生效的样式。若需要大量提高选择器优先级，改成在 org-html-head 里紧跟 org.css 单独引入 print.css，二选一即可。
+
+#+begin_src html
+  <link rel="stylesheet" href="css/print.css" media="print">
+#+end_src
+
+*** ⑵ 纸张和版心
+当前网页的 html 设置了 zoom: 0.93，#content 宽度为 60%，最小宽度为 885px。A4 纸宽 210mm，左右各留 18mm 后正文只剩 174mm。优先解除网页的最小宽度限制，避免浏览器为了塞下整页而把文字一起缩小。
+
+| 项目         | 打印初始值                         |
+|--------------+------------------------------------|
+| 纸张         | A4 纵向，上下 20mm，左右 18mm      |
+| 正文         | 11pt，行距 1.65，白底深灰字        |
+| 一至三级标题 | 18pt、15pt、13pt，另设文档标题字号 |
+| 代码         | 9pt，等宽字体，浅色背景            |
+| 页脚         | 居中显示当前页 / 总页数            |
+
+【例】打印样式草稿，字号和边距以实际样张为准。
+
+#+begin_src css
+  @page {
+      size: A4 portrait;
+      margin: 20mm 18mm;
+      @bottom-center {
+          content: counter(page) " / " counter(pages);
+          font-size: 9pt;
+          color: #777;
+      }
+  }
+
+  html { zoom: 1; }
+  body, #content::before { background: white; }
+  body #content {
+      width: auto;
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+      font-size: 11pt;
+      line-height: 1.65;
+      color: #222;
+  }
+#+end_src
+
+Chrome 131 起支持在页边距区域添加内容，参考 [[https://developer.chrome.com/blog/print-margins][Chrome 打印页眉和页脚]]。打印时关闭浏览器自带的页眉和页脚，避免网址、日期和页码重复出现。其他浏览器单独检查页码效果。
+
+*** ⑶ 网页按钮和目录
+[[file:~/haoran/gr/haoran-mc.github.io/js/main.js][main.js]] 会添加 IDX、TOP、目录固定按钮和代码行号。打印时隐藏 #nav-btn、#top-btn、#pin-table-of-contents 和 .code-line，去掉阴影和装饰背景。
+
+目录保留正文链接，放在文档标题之后。取消 #table-of-contents 的固定定位，恢复正常宽度和可见性。解除 #text-table-of-contents 的高度限制和滚动条，让长目录自然跨页。
+
+目录展开状态受 localStorage 和 JS 写入的行内样式影响。分别在固定、收起两种状态下打印，结果应一致。短文可以继续用 Org 自带的目录开关。
+
+#+begin_example
+  ,#+OPTIONS: toc:nil
+#+end_example
+
+先验证 PDF 中点击目录能跳到相应章节。页脚能显示页码，不代表目录能自动算出每个章节的起始页码，后者暂不作为验收条件。
+
+*** ⑷ 代码、SQL 和日志
+[[file:~/haoran/gr/haoran-mc.github.io/css/code.css][code.css]] 用 Flex 并排显示行号和代码，代码区可以横向滚动。打印时纸面没有滚动条，最容易丢的是长 SQL 的末尾、URL 参数和日志里的最后几个字段。
+
+1. 隐藏行号，把代码容器恢复为普通块布局，去掉固定高度、滚动和阴影。
+2. 保留原始空格、缩进和换行。长行允许视觉折行，连续没有空格的字符串也要能换行。
+3. 短代码块尽量放在同一页。超过一页的代码允许自然分页，避免给所有 pre 强制禁止分页，导致上一页留下大片空白。
+4. htmlize 目前将 Emacs 主题颜色写进 span 的行内样式。先用白底深色单色代码做可读性基准，再决定是否保留彩色高亮。重点检查注释、字符串和浅色关键字。
+
+#+begin_src css
+  .org-src-container { display: block; box-shadow: none; }
+  .org-src-container .code-line { display: none; }
+  .org-src-container pre.src, pre.example {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      overflow: visible;
+      max-height: none;
+      font-size: 9pt;
+  }
+#+end_src
+
+#+begin_quote
+视觉上没有截断和复制出来能直接执行是两个验收项。用 macOS 预览和浏览器分别复制一段跨行 SQL、一条长 URL、一段 YAML 到纯文本缓冲区，逐行对比原文。检查额外换行、行号和前导空格。对必须原样复制的内容，保留配套源文件。
+#+end_quote
+
+*** ⑸ 分页、表格和图片
+标题尽量跟下一段一起排，避免上一页最后一行只有标题。正文跨页时，两边尽量各留三行。Org 导出的文档标题通常是 h1.title，正文一级标题通常从 h2 开始，调字号时先看实际 HTML。
+
+#+begin_src css
+  h1, h2, h3, h4 { break-after: avoid; }
+  p { orphans: 3; widows: 3; }
+  figure, tr { break-inside: avoid; }
+  thead { display: table-header-group; }
+  th, td { overflow-wrap: anywhere; }
+  img { max-width: 100%; height: auto; }
+  .page-break { break-before: page; }
+#+end_src
+
+- 表格允许跨页，尽量保持一行完整。检查 Org 是否生成了 thead，没有表头分组时先检查源表格的表头分隔线。字段名、类型、注释都很长时，优先给内容换行，仍太宽再考虑横版。
+- 图片按比例缩放，限制超高截图的高度，给图注留出位置。检查 Org 实际导出的是 figure 还是 div.figure，同时处理对应容器。网络拓扑缩小后看不清文字时，单独用横版或拆图。
+- 正文中的 URL、文件路径和行内代码也要能换行。检查原样式里的 white-space: nowrap，避免只修复代码块。
+
+【例】需要让附录另起一页时，可以在 Org 原文中插入下面一行，配合打印样式中的 .page-break 使用。只影响 HTML 导出。
+
+#+begin_example
+  ,#+HTML: <div class="page-break"></div>
+#+end_example
+
+** ㈢ 用现有笔记验收打印效果
+先用同一浏览器、同一纸张和 100% 缩放各存一份修改前后的 PDF。记录浏览器版本、背景图形开关和页数。先看有没有丢内容，再看分页和配色。以下是候选样本，尚未做打印测试。
+
+| 样本            | 重点检查                                     |
+|-----------------+----------------------------------------------|
+| [[file:~/haoran/note/org/wiki/commands.org][commands.org]]    | 长命令、目录跳转、跨页代码、复制时是否带行号 |
+| [[file:~/haoran/note/org/wiki/241118-clickhouse-时间.org][ClickHouse 时间]] | SQL 缩进、长行末尾、字符串和注释的对比度     |
+| [[file:~/haoran/note/org/wiki/Linux-manjaro最简安装.org][Manjaro 安装]]    | 截图加载、宽度、图注和分页                   |
+| [[file:~/haoran/note/org/wiki/Database-关系代数.org][关系代数]]        | 表头、表格边框、跨页断行和公式               |
+
+- [ ] 普通笔记、Wiki、Site 各选一篇，确认屏幕端的目录、代码行号和按钮仍可用。
+- [ ] 打印预览里没有悬浮按钮、滚动条、重复页码和网址，目录不遮挡正文。
+- [ ] 检查首页、中间页和末页，标题没有单独留在页尾，正文没有被截掉或意外多出空白页。
+- [ ] 在 PDF 中搜索长命令的最后几个字符，复制后与原文比较。再关闭背景图形检查可读性。
+- [ ] 找一份真实的宽表和一张超高截图补测。确认手动打印可满足日常交付后，再决定是否做第二阶段。
+
+** ㈣ 第二阶段，Emacs 一键生成 PDF
+如果日常反复选择打印机、目录和文件名比较麻烦，再加一个独立命令。保留 C-c e p 预览，候选快捷键为 C-c e P，绑定前检查全局、Org 和 Evil 的实际键位。
+
+1. 复用 init-site.el 的导出路径选择和本地 HTTP 服务。把生成预览 URL 与打开浏览器分开，让预览和 PDF 命令共用同一份 HTML，避免弹出浏览器后又重复导出。
+2. 优先调用本机 Chrome Headless，使用本地 HTTP 地址加载页面，保留现有图片、字体、JS 和 MathJax 的相对路径。先用内置打印参数验证，暂不增加 Node.js、Puppeteer 或 TeX Live 依赖。
+3. 明确输出目录和同名文件处理方式。初步考虑将 PDF 放到 Org 源文件旁，文件名沿用原名。Site 目录要避免把临时 PDF 带进公开发布流程。
+4. 检查图片、字体和 MathJax 是否加载完成。若简单的命令行打印偶尔缺图或留下公式源码，再考虑通过浏览器接口等待资源就绪。不要只根据 Chrome 的退出码判断文档完整。
+5. 生成成功后用 macOS 预览打开 PDF。失败时保留诊断信息和可复现的预览地址，原来的 Cmd + P 仍能用。
+
+#+begin_quote
+普通笔记共用预览目录，当前导出会替换其中的 images。连续导出两篇含图笔记时，前一篇可能读到后一篇的图片。自动化时先串行处理，确实需要并发再考虑为每篇文档分配独立目录。
+#+end_quote
+
+** ㈤ 第三阶段，按文档选择排版
+优先复用现有的 TITLE、AUTHOR、DATE、OPTIONS 和 HTML_HEAD。只有当同类文档经常重复调整排版时，再增加自定义选项。
+
+| 样式      | 使用场景               | 排版差异                         |
+|-----------+------------------------+----------------------------------|
+| note      | 个人笔记、日常技术文档 | 默认纵向，标题后直接接目录或正文 |
+| report    | 客户交付、设计说明书   | 可选封面、作者、日期和独立目录   |
+| landscape | 字段清单、宽表、拓扑图 | 横向纸张，优先保证内容可读       |
+
+【例】下面的 PDF_* 是待设计的自定义关键字，目前没有实现，直接写入 Org 不会生效。
+
+#+begin_example
+  ,#+TITLE: 数据库设计说明书
+  ,#+PDF_STYLE: report
+  ,#+PDF_COVER: yes
+  ,#+PDF_PAGE_SIZE: A4
+  ,#+PDF_ORIENTATION: portrait
+#+end_example
+
+实现时先判断样式和纸张方向是否需要独立配置。若横版只涉及纸张方向，就保留 note、report 两种样式，用 PDF_ORIENTATION 单独控制方向，避免同一个选项有两处定义。当前导出默认隐藏作者和日期，封面需要时只对 report 启用。
+
+** ㈥ 何时再考虑 LaTeX
+如果后续经常写长篇讲义，需要封面、摘要、前置页罗马数字、章节目录页码、复杂公式或精确控制代码复制，再评估 LuaLaTeX + CTeX。日常以浏览器实际打印出来的效果为准。
+
+- [[file:~/haoran/gd/emacs/README.org::*PDF 导出][参考配置的 PDF 导出章节]]，重点看长短文档模板、代码折行和复制层。
+- [[file:~/haoran/gd/emacs/tests/pdf-export/README.md][PDF 回归测试说明]]，可以借用样张设计和验收方法，尤其是跨页代码、重复表头和不同阅读器里的复制效果。

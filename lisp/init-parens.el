@@ -31,11 +31,15 @@
 ;; (add-hook 'find-file-hook 'highlight-parentheses-mode t) ;; 增强的括号高亮
 
 
+(setq show-paren-when-point-inside-paren t  ;; 光标在括号内侧时高亮配对括号
+      show-paren-when-point-in-periphery t) ;; 光标在行首、行尾空白处时匹配括号
+
 ;; elec-pair ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; Auto complete parens
 (require 'elec-pair)
 (setq electric-pair-inhibit-predicate 'electric-pair-conservative-inhibit
-      electric-pair-delete-adjacent-pairs t)
+      electric-pair-delete-adjacent-pairs t
+      electric-pair-open-newline-between-pairs t) ;; 成对括号间回车自动多换一行
 
 ;; paredit ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; (require 'paredit)

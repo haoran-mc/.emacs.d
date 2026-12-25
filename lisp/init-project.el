@@ -27,6 +27,15 @@
 (require 'project)
 
 (add-to-list 'project-vc-extra-root-markers "go.mod") ;; 让 Eglot 将同一仓库里的各个 Go 模块识别为独立项目
+(add-to-list 'project-vc-extra-root-markers ".project") ;; 手动标记项目根目录
+
+(setq project-switch-commands ;; C-c p p 选定项目后的操作
+      '((project-find-file      "Find file" ?f)
+        (consult-project-buffer "Buffer"    ?b)
+        (consult-ripgrep        "Ripgrep"   ?g)
+        (project-dired          "Dired"     ?d)
+        (magit-project-status   "Magit"     ?m)
+        (project-eshell         "Eshell"    ?e)))
 
 (provide 'init-project)
 ;;; init-project.el ends here

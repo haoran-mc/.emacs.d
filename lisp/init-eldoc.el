@@ -24,24 +24,10 @@
 
 ;;; Code:
 
-(dolist (hook (list
-               'ielm-mode-hook
-               'emacs-lisp-mode-hook
-               'lisp-interaction-mode-hook
-               'message-mode-hook
-               'Info-mode-hook
-               'erc-mode-hook
-               'org-mode-hook))
-  (add-hook hook #'(lambda ()
-                     (require 'eldoc)
-                     (require 'eldoc-extension)
-                     ;; 显示一定的延迟，避免快速移动时 minibuffer 频繁闪烁
-                     (setq eldoc-idle-delay 0.05
-                           ;; 高亮函数参数
-                           eldoc-argument-case 'eldoc-argument-list
-                           ;; 为 nil 时只单行显示 eldoc 信息.
-                           eldoc-echo-area-use-multiline-p nil)
-                     (turn-on-eldoc-mode))))
+;; Emacs 默认开启 Eldoc
+
+(setq eldoc-idle-delay 0.05                ;; 避免快速移动时底部提示频繁闪烁
+      eldoc-echo-area-use-multiline-p nil) ;; 底部只显示一行
 
 (provide 'init-eldoc)
 ;;; init-eldoc.el ends here

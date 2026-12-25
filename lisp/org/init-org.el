@@ -30,13 +30,14 @@
 
 ;;; Code:
 (setq org-directory ran--org-directory
+      org-modules (seq-difference org-modules '(ol-gnus ol-eww ol-docview)) ;; 跳过不用的模块
       org-default-notes-file (expand-file-name "notes.org" org-directory)
-      org-list-allow-alphabetical t ;; 允许使用字母作为有序列表
-      org-list-demote-modify-bullet '(("+" . "-") ("-" . "+") ;; 有序列表的缩进结构
-                                      ("1)" . "1.") ("1." . "a."))
       ;; (org-special-ctrl-a/e t) ;; 插入模式下的快捷键、跳到行首、行尾
       ;; (org-special-ctrl-k t) ;; 插入模式下的快捷键，删除到行尾
 
+      org-list-allow-alphabetical t        ;; 允许使用字母作为有序列表
+      org-list-demote-modify-bullet '(("+" . "-") ("-" . "+") ;; 有序列表的缩进结构
+                                      ("1)" . "1.") ("1." . "a."))
       org-catch-invisible-edits 'smart     ;; 对不可见编辑进行捕获的策略为 smart
       org-use-sub-superscripts '{}         ;; 启用 Org Mode 的上下标功能
       org-startup-folded 'showall          ;; 打开文件时，除了代码块都显示
@@ -45,8 +46,7 @@
 
       ;; heading
       org-insert-heading-respect-content t ;; 在当前子树之后插入新标题
-      org-use-property-inheritance t       ;; 子标题会继承父标题的属性
-      org-M-RET-may-split-line '((header-line . nil)) ;; M-RET 不分割标题
+      org-M-RET-may-split-line nil         ;; M-RET 不拆行
 
       ;; link
       org-return-follows-link nil          ;; 使用 M-. 进入 link
@@ -73,9 +73,8 @@
                       ("\\.docx\\'"    . default))
 
       ;; log: set Local Variables in site-learn.
-      org-log-into-drawer nil              ;; 将日志放在一个抽屉里 :LOGBOOK:
-      org-log-done nil                     ;; 完成任务时自动记录时间
-      org-log-note-headings nil            ;; 清空注释标题格式
+      org-log-into-drawer t                ;; 状态变更和备注记入 :LOGBOOK:
+      org-log-done nil                     ;; DONE(d!) 已记录时间，不另加 CLOSED 行
 
       ;; beautify
       org-startup-indented t               ;; 标题的子级会相对于父级标题进行缩进，层次结构的视觉效果
@@ -95,11 +94,11 @@
       ;; priority
       org-priority-highest ?A              ;; 最高优先级是字母 A
       org-priority-lowest ?E               ;; 最低优先级是字母 E
-      org-priority-faces '((?A . 'all-the-icons-red)
-                           (?B . 'all-the-icons-orange)
-                           (?C . 'all-the-icons-yellow)
-                           (?D . 'all-the-icons-green)
-                           (?E . 'all-the-icons-blue))
+      org-priority-faces '((?A . all-the-icons-red)
+                           (?B . all-the-icons-orange)
+                           (?C . all-the-icons-yellow)
+                           (?D . all-the-icons-green)
+                           (?E . all-the-icons-blue))
       ;; image
       org-image-actual-width '(565)        ;; 统一图片的宽度
       org-startup-with-inline-images nil   ;; 打开文件时不展开内联图片，C-c C-x C-v
@@ -124,9 +123,7 @@
       org-tag-alist '(("@生活" . ?l) ("@课程" . ?k) ("@书籍" . ?b) ("@某项技术" . ?j)) ;; 真实的 tag 太多无法维护，尽量不使用
       org-tags-column 0                    ;; 标签紧跟标题
       org-auto-align-tags nil              ;; 不自动对齐标签
-      org-use-tag-inheritance nil
-      org-use-fast-tag-selection t
-      org-fast-tag-selection-single-key t)
+      org-use-tag-inheritance nil)         ;; 子标题不继承父标题的标签
 
 (add-hook 'org-mode-hook
           (lambda ()
@@ -149,7 +146,6 @@
       org-agenda-span 'week                ;; 将 agenda 的默认时间跨度设置为「一周」
       org-agenda-start-on-weekday 1        ;; 起始日期设为周一
       org-agenda-log-mode-items '(clock)   ;; 仅在日程条目中显示 "clock" 类型的日志
-      org-agenda-include-all-todo t        ;; 将所有的待办事项包括在 agenda 中
       org-agenda-time-leading-zero t       ;; 在时间格式中使用前导零，例如 "09:30" 而不是 "9:30"
       calendar-holidays nil                ;; 禁用日历的假日显示，不在 agenda 中显示日历的假日
       org-agenda-columns-add-appointments-to-effort-sum t ;; 将 appointments 的时间包括在任务的工作量总和中

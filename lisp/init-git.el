@@ -32,6 +32,7 @@
 (setq magit-diff-refine-hunk t            ;; 选中差异块时，按单词高亮行内差异
       magit-diff-paint-whitespace nil     ;; 不额外高亮空白字符
       magit-ediff-dwim-show-on-hunks t    ;; 在差异块上用 Ediff 查看已暂存或未暂存的改动
+      magit-log-arguments '("-n256" "--graph" "--decorate" "--color")
       magit-display-buffer-function 'magit-display-buffer-same-window-except-diff-v1) ;; 在当前窗口打开 Magit，差异和进程输出另开窗口
 
 ;; similar to vc-annotate, vc-region-history

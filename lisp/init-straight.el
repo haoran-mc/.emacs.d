@@ -79,7 +79,7 @@
 
     (pyvenv :type git :host github :repo "jorgenschaefer/pyvenv")
     (reformatter :type git :host github :repo "purcell/emacs-reformatter")
-    (yafolding :type git :host github :repo "emacsorphanage/yafolding")
+    (yafolding :type git :host github :repo "emacsorphanage/yafolding") ;; hideshow
     (yasnippet :type git :host github :repo "joaotavora/yasnippet")
 
     ;; org

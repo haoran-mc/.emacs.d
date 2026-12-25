@@ -32,7 +32,7 @@
                     ?a ?w ?e ?s ?d ?f ?\;)
       avy-styles-alist '((avy-isearch . pre))      ;; 增量搜索时优先在匹配文字前显示跳转标签
       avy-case-fold-search nil                     ;; 搜索候选位置时区分大小写
-      avy-goto-word-0-regexp "[^ \r\n\t]\\{3,\\}") ;; C-; 按空格、回车、换行、TAB 或等号分段，至少 3 个字符才在段首设跳点
+      avy-goto-word-0-regexp "[^ \r\n\t\.]\\{3,\\}") ;; C-; 按空格、回车、换行、TAB 或等号分段，至少 3 个字符才在段首设跳点
 
 (set-default-toplevel-value 'avy-all-windows nil) ;; 默认只在当前窗口显示跳点
 

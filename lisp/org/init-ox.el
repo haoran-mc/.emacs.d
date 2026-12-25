@@ -137,8 +137,8 @@
     (when (file-exists-p org-file)
       (user-error "File already exists: %s" org-file))
     (unless (eql 0 (call-process "pandoc" nil nil nil
-                                "-f" converter "-t" "org" "--wrap=none"
-                                buffer-file-name "-o" org-file))
+                                 "-f" converter "-t" "org" "--wrap=none"
+                                 buffer-file-name "-o" org-file))
       (user-error "Pandoc conversion failed"))
     (message "Convert finished: %s" org-file)))
 

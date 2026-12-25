@@ -68,6 +68,9 @@
 ;; eglot 默认会自动启用 flymake，不需要额外增加 hook
 (add-hook 'emacs-lisp-mode-hook #'(lambda () (flymake-mode -1)))
 
+;; 在行尾显示诊断消息（Emacs 30 开始支持）, 'short 只显示一条最重要信息，t 显示所有信息。
+(setq flymake-show-diagnostics-at-end-of-line 'short)
+
 (with-eval-after-load 'flymake
   (keymap-set flymake-mode-map "M-P" #'flymake-goto-prev-error)
   (keymap-set flymake-mode-map "M-N" #'flymake-goto-next-error))
@@ -78,12 +81,15 @@
 
 
 ;; xref ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+(setq xref-history-storage 'xref-window-local-history) ;; 各窗口独立维护跳转历史
 (with-eval-after-load 'xref
   (add-hook 'xref-after-return-hook #'recenter)) ;; 跳转返回后居中
 
 
 ;; eglot ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (with-eval-after-load 'eglot
+  (add-to-list 'eglot-server-programs
+               '((python-mode python-ts-mode) "basedpyright-langserver" "--stdio"))
   (define-key eglot-mode-map (kbd "C-c c a") 'eglot-code-actions)
   (define-key eglot-mode-map (kbd "C-c c i") 'eglot-find-implementation)
   (define-key eglot-mode-map (kbd "C-c c r") 'eglot-rename)
@@ -99,20 +105,22 @@
                      typescript-mode-hook))
   (add-hook mode-hook #'eglot-ensure))
 
-(setq eglot-ignored-server-capabilities '(:hoverProvider ;; 光标位置信息
+(setq eglot-ignored-server-capabilities '(:hoverProvider             ;; 光标位置信息
                                           :documentHighlightProvider ;; 高亮当前 symbol
-                                          :inlayHintProvider) ;; 显示 inlay hint 提示
-      eglot-sync-connect nil ;; 后台连接语言服务器，不阻塞编辑
-      ;; 当最后一个源码 buffer 关闭时自动关闭 eglot server
-      eglot-autoshutdown t
+                                          :inlayHintProvider)        ;; 显示 inlay hint 提示
+      eglot-extend-to-xref t            ;; xref 打开的项目外源码复用来源项目的服务器，避免为依赖另启服务器，加快代码文件打开时间
+      eglot-code-action-indications nil ;; 关闭后台的自动 code action，手动通过 C-c c a 触发
+      eglot-sync-connect nil            ;; 后台连接语言服务器，不阻塞编辑
+      eglot-autoshutdown t              ;; 当最后一个源码 buffer 关闭时自动关闭 eglot server
       eglot--mode-line-format nil)
 
 (setq-default eglot-workspace-configuration
               '( :gopls ( :usePlaceholders t
                           :staticcheck t)
-                 :pyright ( :checkOnlyOpenFiles t
+                 :pyright ( :openFilesOnly t
                             :typeCheckingMode "basic")
-                 ))
+                 :basedpyright.analysis ( :diagnosticMode "openFilesOnly" ;; 仅诊断打开的文件
+                                          :typeCheckingMode "basic")))    ;; 基础类型检查
 
 (provide 'init-completion)
 ;;; init-completion.el ends here
