@@ -99,6 +99,7 @@
 
 (dolist (mode-hook '(python-mode-hook ;; emacs 内置 flymake-elisp、eldoc、xref 对 elisp 的支持是原生的，比套一层 LSP 协议更快更直接，不需要在 emacs-lisp-mode 开启 eglot
                      go-mode-hook
+                     c-mode-hook
                      c++-mode-hook
                      rust-mode-hook
                      js-mode-hook

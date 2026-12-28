@@ -54,6 +54,15 @@
   :args (list "--stdin-filepath"
               (or buffer-file-name (user-error "Buffer 未关联文件，无法使用 Prettier"))))
 
+(reformatter-define reformatter-clang-format
+  :program "clang-format" ;; brew install clang-format
+  :args (let ((file (or buffer-file-name (user-error "Buffer 未关联文件，无法使用 clang-format"))))
+          (list "--assume-filename" file
+                "--style" (if (or (locate-dominating-file file ".clang-format")
+                                  (locate-dominating-file file "_clang-format"))
+                              "file" ;; 优先使用项目配置
+                            (concat "file:" (expand-file-name "~/dotfiles/.clang-format"))))))
+
 (defun my/format-code-dwim ()
   "Format the current buffer based on its major mode."
   (interactive)
@@ -74,8 +83,7 @@
 
    ;; c/c++
    ((memq major-mode '(c++-mode c-mode))
-    (require 'clang-format) ;; brew install clang-format
-    (clang-format-buffer))
+    (reformatter-clang-format-buffer))
 
    ((eq major-mode 'json-mode)
     (json-mode-beautify (point-min) (point-max)))
