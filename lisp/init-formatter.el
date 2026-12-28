@@ -41,27 +41,32 @@
   :program "rustfmt")
 
 (reformatter-define reformatter-shfmt
-  ;; go install mvdan.cc/sh/v3/cmd/shfmt@latest
-  :program "shfmt"
+  :program "shfmt" ;; go install mvdan.cc/sh/v3/cmd/shfmt@latest
   :args (list "-i" "2" "--filename" (or (buffer-file-name) input-file))
   :lighter " ShFmt")
 
 (reformatter-define reformatter-tomlfmt
-  ;; brew install taplo
-  :program "taplo"
+  :program "taplo" ;; brew install taplo
   :args (list "fmt" "-"))
+
+(reformatter-define reformatter-prettier
+  :program "prettier" ;; npm install -g prettier
+  :args (list "--stdin-filepath"
+              (or buffer-file-name (user-error "Buffer 未关联文件，无法使用 Prettier"))))
 
 (defun my/format-code-dwim ()
   "Format the current buffer based on its major mode."
   (interactive)
   (cond
    ;;================= frontend
-   ((eq major-mode 'web-mode)
-    (web-mode-buffer-indent))
+   ((or (memq major-mode '( js-mode js-jsx-mode typescript-mode css-mode html-mode mhtml-mode vue-mode
+                            markdown-mode gfm-mode yaml-mode))
+        (and (eq major-mode 'web-mode) buffer-file-name
+             (member (file-name-extension buffer-file-name) '("html" "htm" "vue" "jsx"))))
+    (reformatter-prettier-buffer))
 
-   ((memq major-mode '(js-mode typescript-mode css-mode))
-    (require 'prettier-js) ;; npm install -g prettier
-    (prettier-js))
+   ((eq major-mode 'web-mode)
+    (web-mode-buffer-indent)) ;; JSP、WXML 等模板只做缩进
 
    ;;=================
    ((memq major-mode '(emacs-lisp-mode org-mode nxml-mode))
@@ -89,6 +94,11 @@
 
    ((eq major-mode 'toml-mode)
     (reformatter-tomlfmt-buffer))
+
+   ;; 没有专用格式化工具，尝试使用 Eglot
+   ((and (featurep 'eglot) (eglot-managed-p)
+         (eglot-server-capable :documentFormattingProvider))
+    (eglot-format-buffer))
 
    (t
     (message "Unsupported major mode: %s" major-mode))))

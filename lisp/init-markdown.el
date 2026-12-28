@@ -27,9 +27,6 @@
 ;; markdown ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; The markdown mode is awesome! unbeatable
 (require 'markdown-mode)
-(with-eval-after-load 'markdown-mode
-  (add-to-list 'auto-mode-alist '("README\\.md\\'" . gfm-mode)))
-
 
 (setq markdown-enable-wiki-links t
       markdown-italic-underscore t
