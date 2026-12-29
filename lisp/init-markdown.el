@@ -57,7 +57,7 @@
 ;; (require 'markdown-toc)
 
 
-(defun ran/markdown-preview-in-browser ()
+(defun my/markdown-preview-in-browser ()
   "Preview the current Markdown file using Pandoc and the Org preview server."
   (interactive)
   (require 'init-simple-httpd)
@@ -76,8 +76,8 @@
         (user-error "Pandoc 生成 Markdown 预览失败"))
       (my/write-html-preview html dir))))
 
-(define-key markdown-mode-map (kbd "C-c e p") #'ran/markdown-preview-in-browser)
-(define-key markdown-mode-map [remap markdown-preview] #'ran/markdown-preview-in-browser)
+(define-key markdown-mode-map (kbd "C-c e p") #'my/markdown-preview-in-browser)
+(define-key markdown-mode-map [remap markdown-preview] #'my/markdown-preview-in-browser)
 
 
 (provide 'init-markdown)

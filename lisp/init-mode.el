@@ -124,7 +124,8 @@ The test for presence of the car of ELT-CONS is done with `equal'."
 
 
 (dolist (mode-hook '(prog-mode-hook
-                     eshell-mode-hook))
+                     eshell-mode-hook
+                     so-long-hook))
   (add-hook mode-hook #'(lambda () (progn
                                 (setq truncate-lines t)
                                 (my/no-fringe-indicators)))))

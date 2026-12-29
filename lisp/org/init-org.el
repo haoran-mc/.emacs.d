@@ -107,8 +107,8 @@
       org-archive-location "%s_archive::"
 
       ;; latex
-      org-pretty-entities t ;; 将 \alpha 等显示为对应符号
-      org-highlight-latex-and-related '(latex)       ;; 高亮 LaTeX 公式
+      ;; org-pretty-entities t                       ;; 将 \alpha 等显示为对应符号，实时预览
+      ;; org-highlight-latex-and-related '(latex)    ;; 高亮 LaTeX 公式
       org-preview-latex-default-process 'imagemagick ;; C-c C-x C-l org-latex-preview 使用 imagemagick 作为预览公式图像的工具
 
       ;; todo HOLD(做到一半暂存后面再做，剩余的没有能力继续完成) CANCEL(不做了删除)
