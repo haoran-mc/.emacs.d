@@ -134,6 +134,7 @@
 
 
 ;; f for find
+(lazy-load-global-keys '(("C-c f o" . reveal-in-osx-finder)) "reveal-in-osx-finder")
 (lazy-load-set-keys '(("C-c f x" . find-file)))
 
 (lazy-load-global-keys '(("C-c f R" . my/rename-current-file)
