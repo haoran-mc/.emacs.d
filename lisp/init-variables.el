@@ -38,13 +38,13 @@
 (defvar ran--github-page   (expand-file-name "~/haoran/gr/haoran-mc.github.io"))
 (defvar ran--trash-dir     (expand-file-name "~/haoran/tr"))
 (defvar ran--algo-file     (expand-file-name "~/haoran/note/org/wiki/algorithm.org"))
-(defvar ran--pandoc-dir    (expand-file-name "~/haoran/note/org/export/pandoc-docx"))
+(defvar ran--pandoc-dir    (expand-file-name "~/haoran/note/export/pandoc-docx"))
 
 ;; site
 (defvar ran--public-notes  (expand-file-name "~/haoran/note/org/site/index.org"))
 (defvar ran--site-org-dir  (expand-file-name "~/haoran/note/org/site"))
 (defvar ran--site-html-dir (expand-file-name "~/haoran/gr/haoran-mc.github.io"))
-(defvar ran--my-export-dir (expand-file-name "~/haoran/note/org/export/org-preview"))
+(defvar ran--my-export-dir (expand-file-name "~/haoran/note/export/preview"))
 (defconst ran--preview-html-head
   "<link rel='shortcut icon' href='assets/favicon.ico' type='image/x-icon' />
    <link rel='stylesheet' href='css/org.css' type='text/css' />
