@@ -117,7 +117,7 @@
 
    `(default             ((t (:background ,lazycat-background :foreground ,lazycat-foreground))))
    `(fringe              ((t (:inherit default :foreground ,lazycat-base4))))
-   `(region              ((t (:background ,lazycat-region :foreground ,lazycat-region-fg))))
+   `(region              ((t (:background ,(lazycat-blend lazycat-region lazycat-blue-d 0.5) :foreground ,lazycat-region-fg))))
    `(highlight           ((t (:background ,lazycat-highlight :foreground ,lazycat-base0 :distant-foreground ,lazycat-base8))))
    `(cursor              ((t (:background ,lazycat-cursor))))
    `(shadow              ((t (:foreground ,lazycat-base5))))
@@ -282,7 +282,7 @@
    `(ido-virtual     ((t (:foreground ,lazycat-comments))))
 
    ;; isearch
-   `(isearch      ((t (:inherit lazy-highlight))))
+   `(isearch      ((t (:foreground ,lazycat-background :background ,lazycat-gold))))
    `(isearch-fail ((t (:background ,lazycat-error :foreground ,lazycat-base0))))
 
    ;; linum
@@ -573,7 +573,7 @@
    `(reb-match-3 ((t (:foreground ,lazycat-yellow :inverse-video t))))
 
    ;; show-paren
-   `(show-paren-match    ((t (:foreground ,lazycat-red :underline t :weight normal))))
+   `(show-paren-match    ((t (:foreground ,lazycat-cyan :underline t :weight normal))))
    `(show-paren-mismatch ((t (:foreground ,lazycat-base0 :background ,lazycat-red :weight normal))))
 
    ;; smartparens
@@ -618,7 +618,7 @@
    ;; whitespace
    `(whitespace-empty       ((t (:background ,lazycat-base3))))
    `(whitespace-space       ((t (:foreground ,lazycat-base4))))
-   `(whitespace-tab         ((t (:foreground ,lazycat-base4 :background ,lazycat-base3))))
+   `(whitespace-tab         ((t (:foreground ,lazycat-base4))))
    `(whitespace-newline     ((t (:foreground ,lazycat-base4))))
    `(whitespace-indentation ((t (:foreground ,lazycat-red :background ,lazycat-yellow))))
    `(whitespace-trailing    ((t (:inherit trailing-whitespace))))

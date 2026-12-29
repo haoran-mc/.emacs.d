@@ -185,14 +185,15 @@ Else, call `comment-or-uncomment-region' on the current line."
 
 
 ;; History and Bookmarks ;;;;;;;;;;;;;;;;;;;;;;;;
-(setq bookmark-default-file ran--bookmark-file)
+(setq bookmark-default-file ran--bookmark-file
+      bookmark-save-flag 1) ;; 书签变更后立即保存
 
 ;; Back to the previous position
 (add-hook 'after-init-hook 'save-place-mode)
 
 (add-hook 'after-init-hook 'recentf-mode)
 (setq recentf-max-saved-items 600
-      recentf-auto-cleanup 'never
+      recentf-auto-cleanup 'mode ;; 启用时清理失效记录
       recentf-exclude '(;; Folders on MacOS start
                         "^/private/tmp/"
                         "^/var/folders/"
