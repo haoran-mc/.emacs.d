@@ -29,7 +29,6 @@
  ("go-mode.el" . "0ed3c5227e7f622589f1411b4939c3ee34711ebd")
  ("goto-chg" . "72f556524b88e9d30dc7fc5b0dc32078c166fda7")
  ("gptel" . "0b0aad0b19f8f0bc86ea8cfb1dbe2f02b4ea43de")
- ("grip-mode" . "d2d27240d0150c00f0b9a5d7d840357e84d4728d")
  ("hl-todo" . "9540fc414014822dde00f0188b74e17ac99e916d")
  ("ht.el" . "1c49aad1c820c86f7ee35bf9fff8429502f60fef")
  ("hydra" . "59a2a45a35027948476d1d7751b0f0215b1e61aa")

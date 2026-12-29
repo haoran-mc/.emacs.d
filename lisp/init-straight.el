@@ -61,7 +61,6 @@
 
     ;; lang
     (markdown-mode :type git :host github :repo "jrblevin/markdown-mode")
-    (grip-mode :type git :host github :repo "seagle0128/grip-mode")
     (go-mode :type git :host github :repo "dominikh/go-mode.el")
     (rust-mode :type git :host github :repo "rust-lang/rust-mode")
     (lua-mode :type git :host github :repo "immerrr/lua-mode")

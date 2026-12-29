@@ -27,6 +27,7 @@
 ;; markdown ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; The markdown mode is awesome! unbeatable
 (require 'markdown-mode)
+(require 'init-variables)
 
 (setq markdown-enable-wiki-links t
       markdown-italic-underscore t
@@ -56,11 +57,27 @@
 ;; (require 'markdown-toc)
 
 
-;; grip-mode ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; sudo pip install grip or pip install grip
-;; use grip-mode in markdown-mode and org-mode
-(require 'grip-mode)
-(setq grip-update-after-change nil)
+(defun ran/markdown-preview-in-browser ()
+  "Preview the current Markdown file using Pandoc and the Org preview server."
+  (interactive)
+  (require 'init-simple-httpd)
+  (let* ((file (or buffer-file-name (user-error "当前缓冲区没有文件")))
+         (dir (file-name-directory file))
+         (template (expand-file-name "resources/pandoc/markdown-preview.html" user-emacs-directory))
+         (html (expand-file-name (concat (file-name-nondirectory file) ".html") ran--my-export-dir)))
+    (save-buffer)
+    (with-temp-buffer
+      (unless (eql 0 (call-process "pandoc" nil '(t nil) nil
+                                   "-f" "gfm" "-t" "html5" "--wrap=none" "--template" template
+                                   "--toc" "--toc-depth=6" "--highlight-style=zenburn"
+                                   "--mathjax=MathJax/cdn.bootcdn.net/ajax/libs/mathjax/3.1.2/es5/tex-mml-chtml.min.js"
+                                   "-V" (concat "preview-head:" ran--preview-html-head)
+                                   "-M" (concat "pagetitle:" (file-name-base file)) file))
+        (user-error "Pandoc 生成 Markdown 预览失败"))
+      (my/write-html-preview html dir))))
+
+(define-key markdown-mode-map (kbd "C-c e p") #'ran/markdown-preview-in-browser)
+(define-key markdown-mode-map [remap markdown-preview] #'ran/markdown-preview-in-browser)
 
 
 (provide 'init-markdown)

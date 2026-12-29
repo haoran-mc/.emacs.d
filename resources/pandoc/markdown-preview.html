@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- 只允许 main.js 的 IDX 和 TOP 两个内联点击动作 -->
+  <meta http-equiv="Content-Security-Policy" content="script-src 'self'; object-src 'none'; base-uri 'none';
+    script-src-attr 'unsafe-hashes' 'sha256-uElJNmYsRwS3MeteWLFvGYgEMf8xpRxBuOIfr21HBqo='
+    'sha256-6bI7LhNbE0dBYKfNmK0lAC98AHcUR+5mw/KQlhwOkLc='">
+  <title>$pagetitle$</title>
+  $preview-head$
+  $math$
+  <style>
+    $highlighting-css$
+    #content { padding-top: 20px; }
+    #content > h1 { margin-bottom: 16px; }
+    pre code { background: transparent; color: inherit; padding: 0; }
+    img { max-width: 100%; }
+  </style>
+</head>
+<body>
+  <main id="content">
+$if(toc)$
+    <nav id="table-of-contents">
+      <h2>目录</h2>
+      <div id="text-table-of-contents">$table-of-contents$</div>
+    </nav>
+$endif$
+$body$
+  </main>
+</body>
+</html>

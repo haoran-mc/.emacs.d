@@ -79,6 +79,7 @@ The test for presence of the car of ELT-CONS is done with `equal'."
 
 ;; 为 major-mode 自动加载相应配置，因为不会使用 keys 加载，而且预加载需要花费长时间
 (autoload 'markdown-mode "init-markdown")
+(autoload 'gfm-mode "init-markdown")
 (autoload 'go-mode "lang-golang")
 (autoload 'lua-mode "lang-lua")
 (autoload 'rust-mode "lang-rust")
