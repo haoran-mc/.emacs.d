@@ -36,8 +36,7 @@
       └── C-c e p → my/org-preview-in-browser → 保存并导出 HTML
                          │
                          ├── Site → 发布到博客仓库
-                         ├── Wiki → 在原文档旁生成 HTML，复用原图
-                         └── 普通笔记 → 导出到公共预览目录，复制 images
+                         └── Wiki 和普通笔记 → 导出到公共预览目录，嵌入本地图片
                                         ↓
                          simple-httpd → 127.0.0.1:9517
                                         ↓
@@ -47,10 +46,10 @@
 - [[file:../lisp/org/init-org.el][init-org.el]] 绑定 C-c e p。保留这个入口，预览时不用生成 PDF。
 - [[file:../lisp/org/init-ox.el][init-ox.el]] 设置 HTML 文件头、代码高亮、目录和 MathJax。三种预览共用 css/org.css 和 js/main.js。
 - [[file:../lisp/org/init-site.el][init-site.el]] 根据文件位置选择导出目录，启动本地 HTTP 服务，打开浏览器。Site 还有保存后自动发布的逻辑。
-- [[file:../lisp/init-variables.el][init-variables.el]] 维护目录变量。普通笔记的预览目录是 ~/haoran/note/org/export/org-preview/ 。
+- [[file:../lisp/init-variables.el][init-variables.el]] 维护目录变量。普通笔记、Wiki 和 Markdown 共用 ~/haoran/note/export/preview/ 。
 
 #+begin_quote
-2026-12-25 检查时，普通笔记的 css 和 js 软链接指向 Mac 上的博客仓库，Wiki 下的两个软链接还指向 /home/haoran/ 。测试 Wiki 前单独处理路径问题。遇到页面没有样式时，先在浏览器检查 CSS、JS、图片的请求地址，尤其注意子目录里的 HTML 如何解析相对路径。
+[[file:../lisp/init-simple-httpd.el][init-simple-httpd.el]] 在服务根目录为 export/preview 时，从博客仓库读取 css、js、fonts、assets 和 MathJax。预览目录不需要软链接。用 C-c o h 预览其他目录的 HTML 时，仍从该目录读取资源。直接双击预览文件会绕过 simple-httpd，查看完整样式请用 C-c e p。
 #+end_quote
 
 ** ㈡ 第一阶段，浏览器打印样式

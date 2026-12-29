@@ -30,6 +30,20 @@
 (require 'mailcap)
 (require 'init-variables)
 
+(defun my/httpd-asset-dir (name)
+  "只有本地笔记预览复用博客资源，其他 HTML 从各自的服务根目录读取 NAME。"
+  (expand-file-name name
+                    (if (equal (directory-file-name httpd-root) ran--my-export-dir)
+                        ran--site-html-dir
+                      httpd-root)))
+
+;; simple-httpd 在每次请求时计算资源目录，切换 C-c e p 和 C-c o h 时跟随 httpd-root。
+(httpd-def-file-servlet css     (my/httpd-asset-dir "css"))
+(httpd-def-file-servlet js      (my/httpd-asset-dir "js"))
+(httpd-def-file-servlet fonts   (my/httpd-asset-dir "fonts"))
+(httpd-def-file-servlet assets  (my/httpd-asset-dir "assets"))
+(httpd-def-file-servlet MathJax (my/httpd-asset-dir "MathJax"))
+
 (defun my/httpd-start-server (port root-dir)
   "Start the HTTPD server on PORT with ROOT-DIR as the root directory."
   (httpd-stop)
