@@ -27,7 +27,6 @@
 (require 'ox-publish)
 (require 'init-simple-httpd)
 (require 'init-variables)
-(require 'url-util)
 
 (setq org-publish-project-alist
       `(("wiki"
@@ -68,17 +67,6 @@
      (t
       (my/org-export-to-mydir-and-preview)))))
 
-(defun my/org-open-html-preview (html-file root-dir)
-  "Serve HTML-FILE relative to ROOT-DIR on the loopback interface."
-  (unless (file-exists-p html-file)
-    (user-error "找不到预览文件 %s" html-file))
-  (let ((httpd-host 'local)
-        (relative-path (file-relative-name html-file root-dir)))
-    (my/httpd-start-server 9517 root-dir)
-    (browse-url
-     (concat "http://127.0.0.1:9517/"
-             (mapconcat #'url-hexify-string (split-string relative-path "/") "/")))))
-
 (defun my/org-export-and-preview (file source-dir root-dir)
   "Publish FILE in SOURCE-DIR and preview its HTML under ROOT-DIR."
   (let* ((published-dir (file-name-directory
@@ -86,7 +74,7 @@
          (html-file (org-export-output-file-name
                      (concat "." org-html-extension) nil published-dir)))
     (org-publish-current-file (not (file-exists-p html-file)))
-    (my/org-open-html-preview html-file root-dir)))
+    (my/open-html-preview html-file root-dir)))
 
 (defun my/org-export-to-mydir-and-preview ()
   "Export the current note to the shared preview directory."
@@ -101,7 +89,7 @@
         (delete-directory preview-images t))
       (when (file-directory-p source-images)
         (copy-directory source-images preview-images)))
-    (my/org-open-html-preview html-file ran--my-export-dir)))
+    (my/open-html-preview html-file ran--my-export-dir)))
 
 
 (defun ran/site-delete-html ()

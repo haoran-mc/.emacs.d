@@ -26,6 +26,7 @@
 ;; A great Emacs package which can host your files as a website on
 ;; your local machine so that you can pull it up in your browser.
 (require 'simple-httpd)
+(require 'url-util)
 
 (defun my/httpd-start-server (port root-dir)
   "Start the HTTPD server on PORT with ROOT-DIR as the root directory."
@@ -44,6 +45,17 @@
              (string-equal (file-name-extension filename) "html"))
         (browse-url (concat "http://127.0.0.1:9517/" (file-name-nondirectory filename)))
       (message "Unsupported file type or no file."))))
+
+(defun my/open-html-preview (html-file root-dir)
+  "Serve HTML-FILE relative to ROOT-DIR on the loopback interface."
+  (unless (file-exists-p html-file)
+    (user-error "找不到预览文件 %s" html-file))
+  (let ((httpd-host 'local)
+        (relative-path (file-relative-name html-file root-dir)))
+    (my/httpd-start-server 9517 root-dir)
+    (browse-url
+     (concat "http://127.0.0.1:9517/"
+             (mapconcat #'url-hexify-string (split-string relative-path "/") "/")))))
 
 
 (provide 'init-simple-httpd)
