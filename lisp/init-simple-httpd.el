@@ -27,6 +27,8 @@
 ;; your local machine so that you can pull it up in your browser.
 (require 'simple-httpd)
 (require 'url-util)
+(require 'mailcap)
+(require 'init-variables)
 
 (defun my/httpd-start-server (port root-dir)
   "Start the HTTPD server on PORT with ROOT-DIR as the root directory."
@@ -45,6 +47,33 @@
              (string-equal (file-name-extension filename) "html"))
         (browse-url (concat "http://127.0.0.1:9517/" (file-name-nondirectory filename)))
       (message "Unsupported file type or no file."))))
+
+(defun my/preview-image-data (src dir)
+  "Return a data URI for a local image SRC under DIR."
+  (unless (string-match-p "^[a-z]+:\\|^[/~]" src)
+    (let* ((path (decode-coding-string (url-unhex-string (encode-coding-string src 'utf-8)) 'utf-8))
+           (file (expand-file-name path dir))
+           (ext (downcase (or (file-name-extension path) "")))
+           (type (or (mailcap-extension-to-mime (if (equal ext "awebp") "webp" ext))
+                     (httpd-get-mime ext))))
+      (when (and (string-prefix-p "image/" type)
+                 (not (file-remote-p file)) (file-in-directory-p file dir)
+                 (file-regular-p file) (file-readable-p file))
+        (with-temp-buffer
+          (set-buffer-multibyte nil)
+          (insert-file-contents-literally file)
+          (concat "data:" type ";base64," (base64-encode-string (buffer-string) t)))))))
+
+(defun my/write-html-preview (html-file dir)
+  "Embed images from DIR in the current HTML buffer and preview HTML-FILE."
+  (make-directory ran--my-export-dir t) ;; 所有本地预览共用一个目录，同名 HTML 直接覆盖
+  (goto-char (point-min))
+  (while (re-search-forward "<img\\b[^>]*?[[:space:]]src[[:space:]]*=[[:space:]]*[\"']\\([^\"']+\\)[\"']" nil t)
+    (when-let ((data (save-match-data (my/preview-image-data (match-string 1) dir))))
+      (replace-match data t t nil 1)))
+  (let ((coding-system-for-write 'utf-8))
+    (write-region (point-min) (point-max) html-file nil 'silent))
+  (my/open-html-preview html-file ran--my-export-dir))
 
 (defun my/open-html-preview (html-file root-dir)
   "Serve HTML-FILE relative to ROOT-DIR on the loopback interface."

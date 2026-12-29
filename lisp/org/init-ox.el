@@ -52,10 +52,7 @@
       org-html-postamble nil ;; 省略 org 自动生成的页脚
       ;; 将源码高亮样式直接写进 HTML，导出时，作为 ox-html 的可选依赖 site-lisp/customize-libs/htmlize.el 会被使用
       org-html-htmlize-output-type 'inline-css
-      ;; site、wiki 和普通笔记预览共用这组样式和脚本。
-      org-html-head "<link rel='shortcut icon' href='assets/favicon.ico' type='image/x-icon' />
-                     <link rel='stylesheet' href='css/org.css' type='text/css' />
-                     <script type='module' src='js/main.js' defer></script>"
+      org-html-head ran--preview-html-head
       org-html-text-markup-alist '((bold . "<b>%s</b>")
                                    (code . "<code>%s</code>")
                                    (italic . "<i>%s</i>")

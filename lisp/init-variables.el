@@ -44,8 +44,12 @@
 (defvar ran--public-notes  (expand-file-name "~/haoran/note/org/site/index.org"))
 (defvar ran--site-org-dir  (expand-file-name "~/haoran/note/org/site"))
 (defvar ran--site-html-dir (expand-file-name "~/haoran/gr/haoran-mc.github.io"))
-(defvar ran--wiki-org-dir  (expand-file-name "~/haoran/note/org/wiki"))
 (defvar ran--my-export-dir (expand-file-name "~/haoran/note/org/export/org-preview"))
+(defconst ran--preview-html-head
+  "<link rel='shortcut icon' href='assets/favicon.ico' type='image/x-icon' />
+   <link rel='stylesheet' href='css/org.css' type='text/css' />
+   <script type='module' src='js/main.js' defer></script>"
+  "Org 和 Markdown 预览共用的样式和脚本。")
 
 ;; work
 (defvar ran--work-journay-file (expand-file-name "~/haoran/note/org/work-agenda/work-journay.org"))

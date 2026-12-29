@@ -29,68 +29,37 @@
 (require 'init-variables)
 
 (setq org-publish-project-alist
-      `(("wiki"
-         :base-directory ,ran--wiki-org-dir
+      `(("site"
          ;; :publishing-directory "/ssh:jack@192.168.0.112:~/site/public/"
          ;; .gitignore will ignore .html files, you may not find images after changing it
-         :publishing-directory ,ran--wiki-org-dir
-         :base-extension "org"
-         :exclude "^_[[:word:]-]*.org" ;; regexp exclude files like "_draft-demo-1.org"
-         :recursive t
-         :publishing-function org-html-publish-to-html ;; Publishing action
-         ;; :html-metadata-timestamp-format "%Y-%m-%d" ;; org-html-metadata-timestamp-format
-         :author "Haoran Liu"
-         :email "haoran.mc@qq.com")
-        ("site"
          :base-directory ,ran--site-org-dir
          :publishing-directory ,ran--site-html-dir
          :base-extension "org"
          :exclude "^_[[:word:]-]*.org"     ;; regexp exclude files like "_draft-demo-1.org"
          :recursive t
          :publishing-function org-html-publish-to-html ;; Publishing action
+         ;; :html-metadata-timestamp-format "%Y-%m-%d" ;; org-html-metadata-timestamp-format
          :author "Haoran Liu"
          :email "haoran.mc@qq.com")))
 
 (defun my/org-preview-in-browser ()
-  "Open current buffer as html."
+  "Publish Site pages or preview a local Org file with embedded images."
   (interactive)
-  (let ((file-path (or (buffer-file-name) (user-error "当前缓冲区没有文件"))))
+  (let* ((file (or buffer-file-name (user-error "当前缓冲区没有文件")))
+         (dir (file-name-directory file))
+         (extension (concat "." org-html-extension)))
     (save-buffer)
-    (cond
-     ;; my site
-     ((file-in-directory-p file-path ran--site-org-dir)
-      (my/org-export-and-preview file-path ran--site-org-dir ran--site-html-dir))
-
-     ;; wiki dir: too many images, no cp images
-     ((file-in-directory-p file-path ran--wiki-org-dir)
-      (my/org-export-and-preview file-path ran--wiki-org-dir ran--wiki-org-dir))
-     (t
-      (my/org-export-to-mydir-and-preview)))))
-
-(defun my/org-export-and-preview (file source-dir root-dir)
-  "Publish FILE in SOURCE-DIR and preview its HTML under ROOT-DIR."
-  (let* ((published-dir (file-name-directory
-                         (expand-file-name (file-relative-name file source-dir) root-dir)))
-         (html-file (org-export-output-file-name
-                     (concat "." org-html-extension) nil published-dir)))
-    (org-publish-current-file (not (file-exists-p html-file)))
-    (my/open-html-preview html-file root-dir)))
-
-(defun my/org-export-to-mydir-and-preview ()
-  "Export the current note to the shared preview directory."
-  (make-directory ran--my-export-dir t)
-  (let ((source-images (expand-file-name "images" default-directory))
-        (preview-images (expand-file-name "images" ran--my-export-dir))
-        (html-file (org-export-output-file-name
-                    (concat "." org-html-extension) nil ran--my-export-dir)))
-    (org-export-to-file 'html html-file)
-    (unless (file-equal-p source-images preview-images)
-      (when (file-directory-p preview-images)
-        (delete-directory preview-images t))
-      (when (file-directory-p source-images)
-        (copy-directory source-images preview-images)))
-    (my/open-html-preview html-file ran--my-export-dir)))
-
+    (if (file-in-directory-p file ran--site-org-dir)
+        (let* ((published (expand-file-name (file-relative-name dir ran--site-org-dir)
+                                            ran--site-html-dir))
+               (html (org-export-output-file-name extension nil published)))
+          (org-publish-current-file (not (file-exists-p html)))
+          (my/open-html-preview html ran--site-html-dir))
+      (let* ((html (org-export-output-file-name extension nil ran--my-export-dir))
+             (content (org-export-as 'html nil nil nil (list :output-file html))))
+        (with-temp-buffer
+          (insert content)
+          (my/write-html-preview html dir))))))
 
 (defun ran/site-delete-html ()
   "Delete the relative html when it exists."
