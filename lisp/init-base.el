@@ -188,6 +188,11 @@ Else, call `comment-or-uncomment-region' on the current line."
 (setq bookmark-default-file ran--bookmark-file
       bookmark-save-flag 1) ;; 书签变更后立即保存
 
+;; 读取默认书签时跳过 Git 检查和 .el 文件的模式匹配
+(define-advice bookmark-maybe-load-default-file (:around (orig) my/fast-bookmark-load)
+  (let (vc-handled-backends auto-mode-alist)
+    (funcall orig)))
+
 ;; Back to the previous position
 (add-hook 'after-init-hook 'save-place-mode)
 
