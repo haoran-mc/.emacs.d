@@ -62,12 +62,26 @@
         x-gtk-use-native-input t
         x-underline-at-descent-line t))
 
-;; 启动时同步导入环境变量，确保 Eglot 能找到语言服务器
-(when (or ran--os-mac ran--os-linux)
-  (require 'cache-path-from-shell)
-  (dolist (var '("LANG" "LC_CTYPE"))
-    (add-to-list 'exec-path-from-shell-variables var))
-  (exec-path-from-shell-initialize))
+
+;; Emacs
+;;  └─ init-os.el
+;;      └─ exec-path-from-shell-initialize
+;;          └─ zsh -lc (非交互式登录 shell)
+;;              ├─ .zshenv（不存在）
+;;              ├─ .zprofile
+;;              │   ├─ Homebrew
+;;              │   ├─ OrbStack
+;;              │   ├─ Toolbox
+;;              │   └─ env.zsh
+;;              └─ .zlogin（不存在）
+(require 'cache-path-from-shell)
+(when ran--os-mac
+  (setq exec-path-from-shell-arguments '("-l"))) ;; 跳过 .zshrc 中的交互式插件
+
+(dolist (var '("LANG" "LC_CTYPE"))
+  (add-to-list 'exec-path-from-shell-variables var))
+
+(exec-path-from-shell-initialize)
 
 (provide 'init-os)
 ;;; init-os.el ends here
