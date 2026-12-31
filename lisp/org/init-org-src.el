@@ -32,11 +32,11 @@
 (add-hook 'org-src-mode-hook #'my/org-src-disable-indentation)
 
 
-(setq org-src-fontify-natively t ;; org 里按源码语言高亮代码块
-      org-src-tab-acts-natively t ;; 使用代码块自己的缩进，而不是 org-mode 的缩进
-      org-src-preserve-indentation nil ;; nil 会保留代码块的缩进
-      org-edit-src-content-indentation 2 ;; 退出 C-c ' 编辑时，正文比 #+begin_src 多缩进两格
-      org-confirm-babel-evaluate t ;; 执行代码块前是否确认
+(setq org-src-fontify-natively t         ;; 按源码语言高亮代码块
+      org-src-tab-acts-natively t        ;; 在源码块内按 TAB 时使用对应语言的缩进
+      org-src-preserve-indentation nil   ;; 允许 Org 调整源码块的整体缩进
+      org-edit-src-content-indentation 2 ;; 退出 C-c ' 编辑时，正文比 #+begin_src 缩进两格
+      org-confirm-babel-evaluate t       ;; 执行代码块前确认
       org-src-window-setup 'current-window) ;; 在当前窗口编辑代码块
 
 ;; org-src-lang-modes

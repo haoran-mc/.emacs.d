@@ -78,7 +78,11 @@
     (web-mode-buffer-indent)) ;; JSP、WXML 等模板只做缩进
 
    ;;=================
-   ((memq major-mode '(emacs-lisp-mode org-mode nxml-mode))
+   ((eq major-mode 'org-mode)
+    (let ((org-src-tab-acts-natively nil)) ;; 格式化正文时跳过源码块内部缩进
+      (my/indent-buffer)))
+
+   ((memq major-mode '(emacs-lisp-mode nxml-mode))
     (my/indent-buffer))
 
    ;; c/c++
