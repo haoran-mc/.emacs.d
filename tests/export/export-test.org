@@ -1,6 +1,6 @@
 #+TITLE: ORG-导出测试
 #+DATE: 2026-12-29 16:25 Tuesday
-#+LASTMOD: 2026-12-29 18:46 Tue
+#+LASTMOD: 2026-12-29 19:33 Tue
 #+STARTUP: showeverything
 #+OPTIONS: author:t toc:t H:6 ^:{}
 
@@ -18,6 +18,14 @@ Abstract.
 
 页面宽度 174 mm，中文、English、数字 123、符号 ≤ ≥ ± → 应清晰可辨。[fn:1]
 
+* 样式
+行内样式： *粗体 Bold* /斜体 Italic/ +删除线 Strikeout+ _下划线 Underline_ =高亮 verbatim= ~行内代码 (car items)~ [[https://github.com/haoran-mc/.emacs.d][带说明链接 Hyperlink with description.]]
+
+定义列表：
+- 哈希函数 :: 不可逆加密，用于摘要、完整性校验、密码存储；
+- 对称加密 :: 加密与解密使用相同密钥，速度快，常用于数据传输加密；
+- 非对称加密 :: 加密与解密使用不同密钥（公钥/私钥），常用于密钥交换与身份认证。
+
 * 字体与段落
 First Paragraph. Password hashing is everywhere, from web services' credentials storage to mobile and desktop authentication or disk encryption systems. Yet there wasn't an established standard to fulfill the needs of modern applications and to best protect against attackers. We started the [[https://www.password-hashing.net/#phc][Password Hashing Competition (PHC)]] to solve this problem.
 
@@ -31,38 +39,17 @@ We recommend that you use Argon2 rather than legacy algorithms.
 
 我们建议您使用Argon2，而不是传统算法。
 
-** 行内样式
-- *粗体 Bold*
-- /斜体 Italic/
-- +删除线 Strikeout+
-- _下划线 Underline_
-- =高亮 verbatim=
-- ~行内代码 (car items)~
-- [[https://github.com/haoran-mc/.emacs.d][带说明链接 Hyperlink with description.]]
+* 正文区块
+#+begin_src emacs-lisp :eval never-export
+  ;; 这是一段代码块（是否有代码高亮）
+  (setq org-todo-keywords
+        '((sequence "TODO" "VERIFY" "|" "DONE")))
+#+end_src
 
-** 有序列表
-1. Chinese Font: 宋体
-2. English Font: Courier
+#+begin_quote
+这是一段引用。
+#+end_quote
 
-** 定义列表
-- 哈希函数 :: 不可逆加密，用于摘要、完整性校验、密码存储；
-- 对称加密 :: 加密与解密使用相同密钥，速度快，常用于数据传输加密；
-- 非对称加密 :: 加密与解密使用不同密钥（公钥/私钥），常用于密钥交换与身份认证。
-
-** 正文区块
-- elisp code
-  #+begin_src emacs-lisp :eval never-export
-    ;; 是否有代码高亮
-    (setq org-todo-keywords
-          '((sequence "TODO" "VERIFY" "|" "DONE")))
-  #+end_src
-
-- quote
-  #+begin_quote
-  这是一段引用。
-  #+end_quote
-
-*** 长行
 长行允许换行，不能丢失末尾的标记。
 
 #+begin_src sql :eval never-export
