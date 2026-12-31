@@ -27,31 +27,31 @@
 
 (setq org-export-use-babel t
       org-export-coding-system 'utf-8
-      org-export-default-language "en" ;; 设置导出的语言为英语，在日期等地方会使用 "Monday"
-      org-export-in-background nil ;; 不在后台进行导出操作，否则可能出现不一致的结果或意外的行为
-      org-export-preserve-breaks t ;; 导出时保留换行符
-      org-export-headline-levels 6 ;; 导出标题的层级限制
+      org-export-default-language "en"     ;; 设置导出的语言为英语，在日期等地方会使用 "Monday"
+      org-export-in-background nil         ;; 不在后台进行导出操作，否则可能出现不一致的结果或意外的行为
+      org-export-preserve-breaks t         ;; 导出时保留换行符
+      org-export-headline-levels 6         ;; 导出标题的层级限制
       org-export-with-tags 'not-in-toc
       org-export-with-email nil
       org-export-with-author nil
       org-export-with-drawers nil
       org-export-with-footnotes t
       org-export-with-smart-quotes t
-      ;; Use :eval never-export header argument to avoid evaluating.
-      org-export-with-broken-links 'mark
+      org-export-with-broken-links 'mark   ;; Use :eval never-export header argument to avoid evaluating.
       org-export-with-sub-superscripts '{} ;; 仅有使用 {} 包裹的表达式能够作为上下标导出
-      org-export-with-section-numbers nil ;; 不设置导出时包含章节编号
-      org-export-with-planning t ;; 导出时是否包含计划信息
-      org-export-with-priority t ;; 导出时是否包含优先级
-      org-export-with-toc t ;; 导出时包含 toc
-      org-html-doctype "html5" ;; 导出的 HTML 文件的文档类型为 html5
-      org-html-coding-system 'utf-8 ;; 导出的 HTML 文件编码为 utf8
+      org-export-with-section-numbers nil  ;; 不设置导出时包含章节编号
+      org-export-with-planning t           ;; 导出时是否包含计划信息
+      org-export-with-priority t           ;; 导出时是否包含优先级
+      org-export-with-toc t                ;; 导出时包含 toc
+      org-html-doctype "html5"             ;; 导出的 HTML 文件的文档类型为 html5
+      org-html-coding-system 'utf-8        ;; 导出的 HTML 文件编码为 utf8
       org-html-head-include-default-style nil ;; 导出时不包含默认的 css 样式表，默认的样式表在 org 安装目录中
-      org-html-head-include-scripts nil ;; 导出时不包含默认的 script 脚本文件
+      org-html-head-include-scripts nil    ;; 导出时不包含默认的 script 脚本文件
       org-html-validation-link nil
-      org-html-postamble nil ;; 省略 org 自动生成的页脚
-      ;; 将源码高亮样式直接写进 HTML，导出时，作为 ox-html 的可选依赖 site-lisp/customize-libs/htmlize.el 会被使用
-      org-html-htmlize-output-type 'inline-css
+      org-html-postamble nil               ;; 省略 org 自动生成的页脚
+      ;; site-lisp/customize-libs/htmlize.el 会作为 ox-html 的可选依赖使用
+      ;; inline-css(将代码高亮样式直接写进 HTML) css(导出类名，代码配色由 code.css 控制)
+      org-html-htmlize-output-type 'css
       org-html-head ran--preview-html-head
       org-html-text-markup-alist '((bold . "<b>%s</b>")
                                    (code . "<code>%s</code>")
