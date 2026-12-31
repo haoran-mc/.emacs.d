@@ -48,25 +48,56 @@
 (define-key python-mode-map (kbd "C-c C-c") 'python/run-current-file)
 
 
-;; Two ways to make pyright work with installed package.
+;; 区分三个名称相似的工具
+;; • pyenv：管理 Python 解释器版本
+;; • venv：创建 Python 虚拟环境
+;; • pyvenv：Emacs 插件，让 Emacs 使用指定的虚拟环境
+;; • uv 可以替代前两者
 ;;
-;; 1. 用 M-x pyvenv-activate 选择虚拟环境，再用 M-x eglot-reconnect 重连
 ;;
-;; 2. Use pdm.
-;; Packages installed with pdm under __pypackages__/<version>/lib/,
-;; update pyproject.toml to make pyright work with it, for example:
-;; [tool.pyright]
-;; extraPaths = ["__pypackages__/3.8/lib/", "src/]
-;; https://pdm-project.org/en/latest/usage/pep582/#emacs
+;; ㈠ 项目管理方式：
 ;;
-;; (also check basedpyright and delance)
-(require 'pyvenv)
-;; 1. python -m venv .
-;; 2. source bin/activate
-;; 3. pip install -r requirements.txt
-;; 4. pyvenv-mode
-;; 5. pyvenv-activate /Users/haoran/haoran/gr/action-send-mail
-;; 6. eglot-reconnect
+;; 1. 使用 pip + venv 管理 Python 项目
+;;
+;;    python3 -m venv .venv      # 创建虚拟环境
+;;    source .venv/bin/activate  # 激活终端环境
+;;    pip install requests       # 安装依赖
+;;
+;;    克隆已有的 pyenv 项目后，项目根目录执行 pip install -r requirements.txt 恢复依赖
+;;
+;;    Emacs 识别虚拟环境
+;;    M-x pyvenv-activate     # 选择项目根目录下的 .venv/，切换项目时重新选择
+;;    M-x eglot-reconnect     # 如果 Eglot 已连接，重启 Basedpyright
+;;    C-c C-c                 # 默认用 python3 运行当前文件
+;;
+;; 2. 使用 uv 管理 Python 项目 (brew install uv)
+;;
+;;    uv init hello-python    # 创建虚拟环境 (自动创建 .venv)
+;;    uv add requests         # 安装依赖
+;;    uv run main.py          # 终端运行，无需手动激活虚拟环境
+;;
+;;    克隆已有的 uv 项目后，项目根目录执行 uv sync 恢复依赖
+;;
+;;    Emacs 识别虚拟环境
+;;    M-x pyvenv-activate     # 选择项目根目录下的 .venv/，切换项目时重新选择
+;;    M-x eglot-reconnect     # 如果 Eglot 已连接，重启 Basedpyright
+;;    C-c C-c                 # 默认用 python3 运行当前文件，也可以改成 uv run main.py
+;;
+;; 无需提前 (require 'pyvenv)，M-x pyvenv-activate 会自动加载
+;;
+;; ㈡ 语言服务器
+;;
+;; Emacs
+;;   └── Eglot（LSP Client）
+;;         │
+;;         │ LSP（Language Server Protocol）
+;;         │
+;;         ├── gopls               → Go
+;;         ├── basedpyright        → Python
+;;         ├── rust-analyzer       → Rust
+;;         └── clangd              → C/C++
+;;
+;; python 选择 basedpyright 作为语言服务器
 
 
 ;; lint ruff, formatter.el ruff
@@ -91,7 +122,6 @@
 ;; 因为 pip 不允许全局安装，所以使用 brew/node
 ;; brew install ruff
 ;; brew install basedpyright
-;; brew install pyright ←basedpyright没配置成功，所以实际上使用的pyright
 
 
 (provide 'lang-python)
