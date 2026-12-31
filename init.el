@@ -118,7 +118,7 @@
 (require 'init-os)
 
 (when (file-exists-p custom-file)
-  (load custom-file))
+  (load custom-file nil t)) ;; load 同时关闭加载提示
 
 (provide 'init)
 ;;; init.el ends here

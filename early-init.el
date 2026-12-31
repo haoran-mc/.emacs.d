@@ -28,6 +28,7 @@
 (setq gc-cons-threshold most-positive-fixnum)
 
 (menu-bar-mode -1)
+(tool-bar-mode -1)
 (scroll-bar-mode -1)
 (setq-default mode-line-format nil)
 
@@ -48,10 +49,7 @@
 ;; (when (eq system-type 'windows-nt)
 ;;   (setq file-name-coding-system 'gbk))
 
-(cond ((eq system-type 'darwin)
-       (setq initial-frame-alist '((fullscreen . fullboth))))
-      ((eq system-type 'gnu/linux)
-       (setq initial-frame-alist '((fullscreen . maximized)))))
+(setq initial-frame-alist '((fullscreen . maximized)))
 
 (provide 'early-init)
 ;;; early-init.el ends here

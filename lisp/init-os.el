@@ -43,8 +43,6 @@
     (message "mac-option-modifier: %s, mac-command-modifier: %s" mac-option-modifier mac-command-modifier))
 
   ;; Frame ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-  (modify-frame-parameters nil '((fullscreen . maximized))) ;; fullboth → maximized macos 固定emacs窗口位置
-
   (add-to-list 'default-frame-alist '(ns-appearance . dark))          ;; 深色外观
   (add-to-list 'default-frame-alist '(ns-transparent-titlebar . nil)) ;; 透明标题栏
 

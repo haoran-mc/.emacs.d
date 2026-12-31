@@ -51,9 +51,6 @@
 
 
 ;; Frame ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-(menu-bar-mode -1)
-(tool-bar-mode -1)
-(scroll-bar-mode -1)
 (tooltip-mode -1)                   ;; 不显示任何 tooltips
 (setq use-file-dialog nil           ;; 不使用系统对话框，系统风格不同
       use-dialog-box nil)
